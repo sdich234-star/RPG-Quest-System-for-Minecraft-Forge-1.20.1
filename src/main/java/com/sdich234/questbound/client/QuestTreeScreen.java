@@ -84,8 +84,12 @@ public final class QuestTreeScreen extends Screen {
         graphics.drawString(font, title, 22, 22, GOLD, false);
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
         String balance = snapshot == null ? "…" : Integer.toString(snapshot.ksury());
-        drawKsuryIcon(graphics, width - 145, 19, 1);
-        graphics.drawString(font, Component.literal("Ксуры: " + balance), width - 126, 22, PURPLE, false);
+        int currencyX = width - 164;
+        int currencyY = 14;
+        drawCurrencyFrame(graphics, currencyX, currencyY, 148, 25);
+        drawKsuryIcon(graphics, currencyX + 8, currencyY + 8, 1);
+        graphics.drawString(font, Component.literal("Ксуры: " + balance),
+                currencyX + 25, currencyY + 9, 0xFFF0D9FF, false);
 
         int sideX = 16;
         int sideY = 48;
@@ -100,8 +104,9 @@ public final class QuestTreeScreen extends Screen {
             boolean selected = category.equals(selectedCategory);
             if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
             drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
-            graphics.drawString(font, Component.translatable(CATEGORY_KEYS.get(category)),
-                    sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT, false);
+            drawOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
+                    sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
+                    selected ? 0xFF241A29 : 0xFF17191D);
         }
 
         int centerX = 166;
@@ -112,8 +117,8 @@ public final class QuestTreeScreen extends Screen {
         drawDungeonPanel(graphics, centerX, centerY, centerW, height - 22 - centerY, selectedCategory, false);
         drawDungeonPanel(graphics, detailsX, centerY, width - 16 - detailsX, height - 22 - centerY, selectedCategory, false);
         drawCategoryEmblem(graphics, selectedCategory, centerX + 10, centerY + 8, 1);
-        graphics.drawString(font, Component.translatable(CATEGORY_KEYS.get(selectedCategory)),
-                centerX + 12, centerY + 10, GOLD, false);
+        drawOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(selectedCategory)),
+                centerX + 30, centerY + 10, categoryAccent(selectedCategory), 0xFF211B25);
 
         if (snapshot == null) {
             graphics.drawCenteredString(font, Component.translatable("screen.questbound.loading"),
@@ -520,45 +525,114 @@ public final class QuestTreeScreen extends Screen {
         };
     }
 
-    /** Small pixel-art category emblems, intentionally not vanilla item icons. */
+    /** Detailed 16x16 pixel emblems with layered shading and dark pixel outlines. */
     private void drawCategoryEmblem(GuiGraphics g, String category, int x, int y, int scale) {
         int a = categoryAccent(category);
-        int dark = 0xFF292B30;
+        int shadow = 0xFF17191D;
+        int shade = darken(a, 65);
+        int light = lighten(a, 48);
+        // Small framed tile gives each symbol a readable silhouette on busy artwork.
+        g.fill(x, y + scale, x + 16 * scale, y + 15 * scale, shadow);
+        g.fill(x + scale, y, x + 15 * scale, y + 16 * scale, shadow);
+        g.fill(x + 2 * scale, y + 2 * scale, x + 14 * scale, y + 14 * scale, 0xFF292B30);
         switch (category) {
-            case "exploration" -> {
-                g.fill(x + 4*scale, y, x + 7*scale, y + 3*scale, a);
-                g.fill(x + 2*scale, y + 3*scale, x + 9*scale, y + 7*scale, a);
-                g.fill(x + 4*scale, y + 7*scale, x + 7*scale, y + 10*scale, 0xFF52664A);
-                g.fill(x + 1*scale, y + 4*scale, x + 3*scale, y + 6*scale, 0xFF52664A);
-            }
-            case "crafting" -> {
-                g.fill(x + 2*scale, y + 2*scale, x + 10*scale, y + 5*scale, a);
-                g.fill(x + 5*scale, y + 4*scale, x + 7*scale, y + 10*scale, 0xFFB5B0A8);
-                g.fill(x + 3*scale, y + 9*scale, x + 10*scale, y + 11*scale, dark);
-            }
-            case "magic", "legacy" -> {
-                g.fill(x + 5*scale, y, x + 7*scale, y + 3*scale, a);
-                g.fill(x + 2*scale, y + 4*scale, x + 10*scale, y + 6*scale, a);
-                g.fill(x + 5*scale, y + 7*scale, x + 7*scale, y + 10*scale, a);
-                g.fill(x + 4*scale, y + 4*scale, x + 8*scale, y + 7*scale, 0xFF27212F);
+            case "story" -> {
+                // Crown and shield.
+                g.fill(x+4*scale,y+3*scale,x+12*scale,y+6*scale,shade);
+                g.fill(x+3*scale,y+2*scale,x+5*scale,y+5*scale,light);
+                g.fill(x+7*scale,y+1*scale,x+9*scale,y+5*scale,light);
+                g.fill(x+11*scale,y+2*scale,x+13*scale,y+5*scale,light);
+                g.fill(x+4*scale,y+6*scale,x+12*scale,y+11*scale,a);
+                g.fill(x+5*scale,y+11*scale,x+11*scale,y+13*scale,shade);
+                g.fill(x+7*scale,y+7*scale,x+9*scale,y+10*scale,light);
             }
             case "monster_hunt" -> {
-                g.fill(x + 2*scale, y + 2*scale, x + 10*scale, y + 9*scale, a);
-                g.fill(x + 4*scale, y + 4*scale, x + 5*scale, y + 6*scale, 0xFF171719);
-                g.fill(x + 8*scale, y + 4*scale, x + 9*scale, y + 6*scale, 0xFF171719);
-                g.fill(x + 5*scale, y + 8*scale, x + 7*scale, y + 9*scale, 0xFF171719);
+                // Beast head with horns, eyes and jaw.
+                g.fill(x+5*scale,y+4*scale,x+11*scale,y+12*scale,a);
+                g.fill(x+2*scale,y+2*scale,x+5*scale,y+7*scale,shade);
+                g.fill(x+11*scale,y+2*scale,x+14*scale,y+7*scale,shade);
+                g.fill(x+4*scale,y+3*scale,x+6*scale,y+6*scale,light);
+                g.fill(x+10*scale,y+3*scale,x+12*scale,y+6*scale,light);
+                g.fill(x+5*scale,y+7*scale,x+7*scale,y+9*scale,0xFFFFD6A0);
+                g.fill(x+9*scale,y+7*scale,x+11*scale,y+9*scale,0xFFFFD6A0);
+                g.fill(x+6*scale,y+11*scale,x+10*scale,y+13*scale,shade);
             }
             case "combat" -> {
-                g.fill(x + 5*scale, y, x + 7*scale, y + 11*scale, a);
-                g.fill(x + 1*scale, y + 4*scale, x + 11*scale, y + 6*scale, a);
-                g.fill(x + 3*scale, y + 2*scale, x + 5*scale, y + 4*scale, 0xFFB8B8BE);
-                g.fill(x + 7*scale, y + 7*scale, x + 9*scale, y + 9*scale, 0xFFB8B8BE);
+                // Crossed blades with bright edges and dark grips.
+                g.fill(x+3*scale,y+3*scale,x+5*scale,y+12*scale,light);
+                g.fill(x+4*scale,y+2*scale,x+7*scale,y+5*scale,a);
+                g.fill(x+10*scale,y+3*scale,x+12*scale,y+12*scale,light);
+                g.fill(x+9*scale,y+2*scale,x+12*scale,y+5*scale,a);
+                g.fill(x+2*scale,y+10*scale,x+7*scale,y+12*scale,shade);
+                g.fill(x+9*scale,y+10*scale,x+14*scale,y+12*scale,shade);
+                g.fill(x+7*scale,y+6*scale,x+9*scale,y+9*scale,a);
             }
-            default -> {
-                g.fill(x + 3*scale, y + 2*scale, x + 9*scale, y + 9*scale, a);
-                g.fill(x + 5*scale, y + 4*scale, x + 7*scale, y + 7*scale, dark);
+            case "magic" -> {
+                // Rune crystal with a glowing core.
+                g.fill(x+6*scale,y+2*scale,x+10*scale,y+4*scale,light);
+                g.fill(x+4*scale,y+4*scale,x+12*scale,y+10*scale,a);
+                g.fill(x+6*scale,y+10*scale,x+10*scale,y+13*scale,shade);
+                g.fill(x+7*scale,y+4*scale,x+9*scale,y+10*scale,light);
+                g.fill(x+2*scale,y+6*scale,x+4*scale,y+8*scale,light);
+                g.fill(x+12*scale,y+6*scale,x+14*scale,y+8*scale,light);
             }
+            case "exploration" -> {
+                // Compass with four points and a central needle.
+                g.fill(x+7*scale,y+2*scale,x+9*scale,y+5*scale,light);
+                g.fill(x+7*scale,y+11*scale,x+9*scale,y+14*scale,shade);
+                g.fill(x+2*scale,y+7*scale,x+5*scale,y+9*scale,shade);
+                g.fill(x+11*scale,y+7*scale,x+14*scale,y+9*scale,light);
+                g.fill(x+5*scale,y+5*scale,x+11*scale,y+11*scale,a);
+                g.fill(x+7*scale,y+5*scale,x+9*scale,y+9*scale,light);
+                g.fill(x+8*scale,y+8*scale,x+10*scale,y+11*scale,shade);
+            }
+            case "crafting" -> {
+                // Hammer and anvil.
+                g.fill(x+3*scale,y+3*scale,x+11*scale,y+6*scale,light);
+                g.fill(x+9*scale,y+5*scale,x+11*scale,y+12*scale,a);
+                g.fill(x+5*scale,y+7*scale,x+8*scale,y+12*scale,shade);
+                g.fill(x+3*scale,y+11*scale,x+13*scale,y+14*scale,light);
+                g.fill(x+5*scale,y+12*scale,x+11*scale,y+13*scale,a);
+            }
+            case "legacy" -> {
+                // Ornate heirloom medallion.
+                g.fill(x+6*scale,y+2*scale,x+10*scale,y+4*scale,light);
+                g.fill(x+4*scale,y+4*scale,x+12*scale,y+11*scale,a);
+                g.fill(x+6*scale,y+11*scale,x+10*scale,y+13*scale,shade);
+                g.fill(x+7*scale,y+5*scale,x+9*scale,y+10*scale,light);
+                g.fill(x+5*scale,y+7*scale,x+11*scale,y+9*scale,light);
+            }
+            default -> g.fill(x+4*scale,y+4*scale,x+12*scale,y+12*scale,a);
         }
+    }
+
+    private void drawCurrencyFrame(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x, y + 2, x + w, y + h - 2, 0xE5101018);
+        g.fill(x + 2, y, x + w - 2, y + h, 0xE5101018);
+        g.fill(x + 3, y + 1, x + w - 3, y + 2, 0xFF6D527C);
+        g.fill(x + 3, y + h - 2, x + w - 3, y + h - 1, 0xFF302438);
+        g.fill(x + 1, y + 4, x + 2, y + h - 4, 0xFF6D527C);
+        g.fill(x + w - 2, y + 4, x + w - 1, y + h - 4, 0xFF302438);
+        g.fill(x + 5, y + 4, x + 6, y + h - 4, 0x557F5A91);
+    }
+
+    private void drawOutlinedText(GuiGraphics g, Component value, int x, int y, int color, int outline) {
+        g.drawString(font, value, x - 1, y, outline, false);
+        g.drawString(font, value, x + 1, y, outline, false);
+        g.drawString(font, value, x, y - 1, outline, false);
+        g.drawString(font, value, x, y + 1, outline, false);
+        g.drawString(font, value, x - 1, y - 1, outline, false);
+        g.drawString(font, value, x + 1, y - 1, outline, false);
+        g.drawString(font, value, x - 1, y + 1, outline, false);
+        g.drawString(font, value, x + 1, y + 1, outline, false);
+        g.drawString(font, value, x, y, color, false);
+    }
+
+    private int darken(int color, int amount) {
+        int r = Math.max(0, ((color >>> 16) & 0xFF) - amount);
+        int gr = Math.max(0, ((color >>> 8) & 0xFF) - amount);
+        int b = Math.max(0, (color & 0xFF) - amount);
+        return 0xFF000000 | (r << 16) | (gr << 8) | b;
     }
 
     private void drawKsuryIcon(GuiGraphics g, int x, int y, int scale) {
