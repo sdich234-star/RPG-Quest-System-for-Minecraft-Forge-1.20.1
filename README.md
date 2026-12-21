@@ -4,18 +4,22 @@ RPG quest system for Minecraft Forge 1.20.1.
 
 ## Project status
 
-**Milestone 1 — project foundation and data-driven quest definitions.**
+**Milestone 0.2.0 — server-side quest engine foundation.**
 
-This initial codebase provides:
-- Forge 1.20.1 mod bootstrap;
-- Java 17 / ForgeGradle build configuration;
-- datapack quest-definition loader;
-- basic quest definition and objective models;
-- in-memory quest registry;
-- example Russian quest;
+Implemented:
+- Forge 1.20.1 mod bootstrap and Java 17 build;
+- datapack quest-definition loader and in-memory registry;
+- persistent per-player active/completed quest state and objective counters;
+- persistent personal balance of Ксуры;
+- automatic activation of visible quests when prerequisites are met;
+- server-side progress events for entity kills, item pickup, and crafting;
+- one-time quest completion and currency rewards;
+- progress and currency inspection commands:
+  - `/questbound balance`
+  - `/questbound progress`
 - GitHub Actions build workflow.
 
-Not implemented yet: player progress persistence, objective event handlers, networking, quest GUI, currency transactions, parties, Guardian NPC, and mod integrations. These are subsequent milestones.
+Not implemented yet: quest-tree GUI, HUD, networking for a custom client interface, parties and shared challenges, Guardian NPC and shop, offline group rewards, and optional integrations with other mods. These remain planned milestones.
 
 ## Build
 
@@ -59,8 +63,13 @@ Example:
 }
 ```
 
-The objective `type` values are data identifiers at this stage. Their gameplay handlers will be implemented in a later milestone.
+Supported objective event identifiers in this milestone:
+- `minecraft:kill_entity` — `target` is an entity registry ID, for example `minecraft:zombie`;
+- `minecraft:collect_item` — `target` is an item registry ID;
+- `minecraft:craft_item` — `target` is an item registry ID.
+
+The quest engine is server-authoritative: gameplay events and reward grants are processed on the logical server. Player progress and the currency balance are stored in persistent player data and copied when a player entity is replaced after death.
 
 ## Currency
 
-The in-game currency is **Ксуры**. The internal JSON field is `reward.ksury`.
+The in-game currency is **Ксуры** (singular: **Ксур**). The internal JSON reward field is `reward.ksury`.
