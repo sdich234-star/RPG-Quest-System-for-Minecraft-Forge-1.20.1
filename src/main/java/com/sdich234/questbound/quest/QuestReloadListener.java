@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loads datapack files from data/<namespace>/questbound/quests/**/*.json.
+ * Loads quest definitions from the Questbound datapack directory.
  */
 public final class QuestReloadListener extends SimpleJsonResourceReloadListener {
     private static final String DIRECTORY = "questbound/quests";
