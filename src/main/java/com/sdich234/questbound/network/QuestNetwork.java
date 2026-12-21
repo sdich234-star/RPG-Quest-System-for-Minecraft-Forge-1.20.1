@@ -82,6 +82,7 @@ public final class QuestNetwork {
                     quest.title(),
                     quest.description(),
                     quest.category(),
+                    quest.rarity(),
                     quest.ksuryReward(),
                     active,
                     completed,
@@ -129,6 +130,7 @@ public final class QuestNetwork {
                 buffer.writeUtf(quest.title, 256);
                 buffer.writeUtf(quest.description, 2048);
                 buffer.writeUtf(quest.category, 128);
+                buffer.writeUtf(quest.rarity, 32);
                 buffer.writeVarInt(quest.reward);
                 buffer.writeBoolean(quest.active);
                 buffer.writeBoolean(quest.completed);
@@ -155,6 +157,7 @@ public final class QuestNetwork {
                 String title = buffer.readUtf(256);
                 String description = buffer.readUtf(2048);
                 String category = buffer.readUtf(128);
+                String rarity = buffer.readUtf(32);
                 int reward = Math.max(0, buffer.readVarInt());
                 boolean active = buffer.readBoolean();
                 boolean completed = buffer.readBoolean();
@@ -171,7 +174,7 @@ public final class QuestNetwork {
                     int progress = Math.max(0, Math.min(count, buffer.readVarInt()));
                     objectives.add(new ObjectiveView(type, target, count, progress));
                 }
-                quests.add(new QuestView(id, title, description, category, reward, active, completed, objectives));
+                quests.add(new QuestView(id, title, description, category, rarity, reward, active, completed, objectives));
             }
             return new TreeSnapshot(ksury, quests);
         }
@@ -189,17 +192,19 @@ public final class QuestNetwork {
         private final String title;
         private final String description;
         private final String category;
+        private final String rarity;
         private final int reward;
         private final boolean active;
         private final boolean completed;
         private final List<ObjectiveView> objectives;
 
-        private QuestView(String id, String title, String description, String category,
+        private QuestView(String id, String title, String description, String category, String rarity,
                           int reward, boolean active, boolean completed, List<ObjectiveView> objectives) {
             this.id = id;
             this.title = title;
             this.description = description;
             this.category = category;
+            this.rarity = rarity;
             this.reward = reward;
             this.active = active;
             this.completed = completed;
@@ -210,6 +215,7 @@ public final class QuestNetwork {
         public String title() { return title; }
         public String description() { return description; }
         public String category() { return category; }
+        public String rarity() { return rarity; }
         public int reward() { return reward; }
         public boolean active() { return active; }
         public boolean completed() { return completed; }
