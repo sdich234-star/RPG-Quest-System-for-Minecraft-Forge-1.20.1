@@ -80,9 +80,6 @@ public final class QuestTreeScreen extends Screen {
         long elapsed = System.currentTimeMillis() - categoryChangedAt;
         int sceneAlpha = (int) Math.min(255, elapsed * 255L / 420L);
         if (sceneAlpha > 0) drawCategoryScene(graphics, selectedCategory, sceneAlpha);
-        if (sceneAlpha < 255) {
-            graphics.fill(0, 0, width, height, (Math.max(0, 255 - sceneAlpha) << 24));
-        }
 
         graphics.drawString(font, title, 22, 22, GOLD, false);
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
@@ -512,13 +509,14 @@ public final class QuestTreeScreen extends Screen {
 
     private int categoryAccent(String category) {
         return switch (category) {
-            case "magic" -> 0xFFB36BFF;
+            case "story" -> 0xFFD5A64A;
+            case "monster_hunt" -> 0xFFB94B45;
+            case "combat" -> 0xFFE58A42;
+            case "magic" -> 0xFFA66BE0;
             case "exploration" -> 0xFF63A85C;
-            case "monster_hunt" -> 0xFFB46B63;
-            case "combat" -> 0xFFBE8B62;
-            case "crafting" -> 0xFFC4A36E;
-            case "legacy" -> 0xFF8C86B8;
-            default -> 0xFF9D9AA4;
+            case "crafting" -> 0xFFB78B62;
+            case "legacy" -> 0xFFC5B9A0;
+            default -> 0xFFE5E1DA;
         };
     }
 
