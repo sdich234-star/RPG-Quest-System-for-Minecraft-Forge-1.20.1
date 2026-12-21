@@ -77,8 +77,8 @@ public final class QuestTreeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xE8050608);
-        drawDungeonPanel(graphics, 8, 8, width - 16, height - 16, "story", false);
+        graphics.fill(0, 0, width, height, categoryBackdrop(selectedCategory));
+        drawDungeonPanel(graphics, 8, 8, width - 16, height - 16, selectedCategory, false);
         drawCobweb(graphics, 12, 12, 22);
 
         graphics.drawString(font, title, 22, 22, GOLD, false);
@@ -90,7 +90,7 @@ public final class QuestTreeScreen extends Screen {
         int sideX = 16;
         int sideY = 48;
         int sideW = 142;
-        drawDungeonPanel(graphics, sideX, sideY, sideW, height - 22 - sideY, "legacy", false);
+        drawDungeonPanel(graphics, sideX, sideY, sideW, height - 22 - sideY, selectedCategory, false);
         graphics.drawString(font, Component.translatable("screen.questbound.categories"),
                 sideX + 10, sideY + 10, GOLD, false);
 
@@ -247,50 +247,140 @@ public final class QuestTreeScreen extends Screen {
      * chipped highlights and stepped corners. Kept procedural so it scales
      * cleanly at different GUI sizes without external texture dependencies.
      */
-    private void drawDungeonPanel(GuiGraphics g, int x, int y, int w, int h,
-                                  String motif, boolean selected) {
+    private void drawDungeonPanel(GuiGraphics g, int x, int y, int w, int h, String motif, boolean selected) {
         if (w <= 4 || h <= 4) return;
-        int border = selected ? 0xFF85818C : 0xFF55575D;
-        int inner = selected ? 0xFF29272F : 0xFF17191D;
+        int base = categoryPanelBase(motif);
+        int deep = categoryPanelDeep(motif);
+        int mortar = categoryMortar(motif);
+        int highlight = categoryHighlight(motif);
+        int border = selected ? lighten(base, 22) : lighten(base, 7);
+        int inner = selected ? lighten(deep, 15) : deep;
         g.fill(x + 3, y, x + w - 3, y + h, border);
         g.fill(x, y + 3, x + w, y + h - 3, border);
         g.fill(x + 3, y + 3, x + w - 3, y + h - 3, inner);
-        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, 0xFF1D1F23);
-        int accent = categoryAccent(motif);
-        // Uneven pixel-brick courses and mortar seams.
+        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, base);
+        // The category palette now colors the complete stone surface.
         for (int row = 0, yy = y + 9; yy < y + h - 8; row++, yy += 13) {
-            g.fill(x + 6, yy, x + w - 6, yy + 1, 0xFF292B30);
+            g.fill(x + 6, yy, x + w - 6, yy + 1, mortar);
             int offset = (row % 2) * 9;
             for (int xx = x + 8 + offset; xx < x + w - 8; xx += 22) {
-                g.fill(xx, yy + 2, Math.min(xx + 1, x + w - 6), Math.min(yy + 10, y + h - 5), 0xFF292B30);
+                g.fill(xx, yy + 2, Math.min(xx + 1, x + w - 6), Math.min(yy + 10, y + h - 5), mortar);
                 if (((xx / 22 + row * 3) % 4) == 0) {
-                    g.fill(xx + 3, yy + 4, xx + 7, yy + 5, 0xFF34363B);
-                    g.fill(xx + 4, yy + 5, xx + 6, yy + 6, 0xFF202226);
+                    g.fill(xx + 3, yy + 4, xx + 7, yy + 5, highlight);
+                    g.fill(xx + 4, yy + 5, xx + 6, yy + 6, deep);
                 }
             }
         }
-        // Scattered chips and mineral flecks make the stone less uniform.
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < Math.max(5, w / 30); i++) {
             int px = x + 8 + Math.floorMod(i * 37 + motif.hashCode(), Math.max(1, w - 18));
             int py = y + 8 + Math.floorMod(i * 19 + motif.length() * 7, Math.max(1, h - 18));
-            g.fill(px, py, px + 2, py + 1, i % 3 == 0 ? accent : 0xFF3B3D42);
+            g.fill(px, py, px + 2, py + 1, i % 3 == 0 ? highlight : lighten(base, 12));
         }
-        // Pixel-stepped rounded corners and a worn upper rim.
+        if (motif.equals("exploration") || motif.equals("survival")) {
+            for (int i = 0; i < Math.max(4, w / 38); i++) {
+                int px = x + 8 + Math.floorMod(i * 31 + 7, Math.max(1, w - 20));
+                int py = y + h - 10 - (i % 4) * 2;
+                g.fill(px, py, px + 3, py + 2, highlight);
+                g.fill(px + 2, py - 3, px + 4, py, categoryAccent(motif));
+            }
+        } else if (motif.equals("crafting")) {
+            for (int i = 0; i < Math.max(3, w / 65); i++) {
+                int px = x + 12 + Math.floorMod(i * 43, Math.max(1, w - 28));
+                int py = y + 8 + (i % 3) * 4;
+                g.fill(px, py, px + 4, py + 2, 0xFFFFA34A);
+            }
+        } else if (motif.equals("magic") || motif.equals("legacy")) {
+            for (int i = 0; i < Math.max(3, w / 70); i++) {
+                int px = x + 14 + Math.floorMod(i * 47, Math.max(1, w - 30));
+                int py = y + 15 + (i % 4) * 17;
+                g.fill(px + 2, py, px + 4, py + 6, highlight);
+                g.fill(px, py + 2, px + 6, py + 4, categoryAccent(motif));
+            }
+        } else if (motif.equals("monster_hunt") || motif.equals("combat")) {
+            for (int i = 0; i < Math.max(3, w / 75); i++) {
+                int px = x + 12 + Math.floorMod(i * 53, Math.max(1, w - 26));
+                int py = y + h / 2 + (i % 3) * 9;
+                g.fill(px, py, px + 2, py + 8, highlight);
+                g.fill(px + 3, py + 3, px + 5, py + 9, deep);
+            }
+        }
+        // Pixel-stepped rounded corners and a worn highlight rim.
         g.fill(x + 5, y + 2, x + w - 5, y + 4, border);
         g.fill(x + 2, y + 5, x + 4, y + h - 5, border);
         g.fill(x + w - 4, y + 5, x + w - 2, y + h - 5, border);
         g.fill(x + 5, y + h - 4, x + w - 5, y + h - 2, border);
-        g.fill(x + 7, y + 5, x + w - 7, y + 6, 0xFF96939A);
-        if (w > 90 && h > 70) {
-            drawCobweb(g, x + 5, y + 5, Math.min(17, w / 5));
-            if (motif.equals("exploration") || motif.equals("survival")) {
-                // Tiny moss pixels along the lower edge.
-                for (int i = 0; i < 7; i++) {
-                    int mx = x + 8 + i * Math.max(5, (w - 20) / 7);
-                    g.fill(mx, y + h - 9 - (i % 3), mx + 3, y + h - 7, 0xFF52664A);
-                }
-            }
-        }
+        g.fill(x + 7, y + 5, x + w - 7, y + 6, highlight);
+        if (w > 90 && h > 70) drawCobweb(g, x + 5, y + 5, Math.min(17, w / 5));
+    }
+
+    private int categoryBackdrop(String category) {
+        return switch (category) {
+            case "crafting" -> 0xE82A1B12;
+            case "exploration" -> 0xE8172A1B;
+            case "monster_hunt", "combat" -> 0xE82A1719;
+            case "magic", "legacy" -> 0xE8221730;
+            case "travel" -> 0xE8162A32;
+            case "survival" -> 0xE81D2A20;
+            default -> 0xE8242228;
+        };
+    }
+
+    private int categoryPanelBase(String category) {
+        return switch (category) {
+            case "crafting" -> 0xFF59402E;
+            case "exploration" -> 0xFF40583A;
+            case "monster_hunt" -> 0xFF593538;
+            case "combat" -> 0xFF59412F;
+            case "magic" -> 0xFF49345D;
+            case "travel" -> 0xFF38535A;
+            case "survival" -> 0xFF465640;
+            case "legacy" -> 0xFF49435F;
+            default -> 0xFF49464C;
+        };
+    }
+
+    private int categoryPanelDeep(String category) {
+        return switch (category) {
+            case "crafting" -> 0xFF302016;
+            case "exploration" -> 0xFF26351F;
+            case "monster_hunt" -> 0xFF321C20;
+            case "combat" -> 0xFF302015;
+            case "magic" -> 0xFF281B3A;
+            case "travel" -> 0xFF1D3036;
+            case "survival" -> 0xFF283324;
+            case "legacy" -> 0xFF28233A;
+            default -> 0xFF2C292F;
+        };
+    }
+
+    private int categoryMortar(String category) {
+        return switch (category) {
+            case "exploration", "survival" -> 0xFF536E48;
+            case "crafting" -> 0xFF755137;
+            case "magic", "legacy" -> 0xFF665080;
+            case "monster_hunt", "combat" -> 0xFF75474A;
+            case "travel" -> 0xFF496B73;
+            default -> 0xFF625B65;
+        };
+    }
+
+    private int categoryHighlight(String category) {
+        return switch (category) {
+            case "exploration", "survival" -> 0xFF91B77A;
+            case "crafting" -> 0xFFD39A62;
+            case "magic", "legacy" -> 0xFFB18AE0;
+            case "monster_hunt", "combat" -> 0xFFD17C78;
+            case "travel" -> 0xFF8AC0C9;
+            default -> 0xFFA9A0AA;
+        };
+    }
+
+    private int lighten(int color, int amount) {
+        int a = (color >>> 24) & 0xFF;
+        int r = Math.min(255, ((color >>> 16) & 0xFF) + amount);
+        int g = Math.min(255, ((color >>> 8) & 0xFF) + amount);
+        int b = Math.min(255, (color & 0xFF) + amount);
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     private void drawCobweb(GuiGraphics g, int x, int y, int size) {
