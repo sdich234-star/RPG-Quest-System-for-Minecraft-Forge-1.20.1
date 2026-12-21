@@ -1,0 +1,18 @@
+{
+  "title": "Первая кровь",
+  "description": "Докажи, что ночные твари не смогут застать тебя врасплох. Убей пять зомби.",
+  "category": "monster_hunt",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 8
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:zombie",
+      "count": 5
+    }
+  ]
+}
