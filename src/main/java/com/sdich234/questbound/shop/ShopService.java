@@ -1,0 +1,122 @@
+package com.sdich234.questbound.shop;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/** Server-authoritative, per-player shop stock and online-world timer. */
+public final class ShopService {
+    private static final String ROOT = "questbound";
+    private static final String INITIALIZED = "shop_initialized";
+    private static final String STOCK = "shop_stock";
+    private static final String ELAPSED = "shop_elapsed_ticks";
+    private static final Random RANDOM = new Random();
+
+    private ShopService() {
+    }
+
+    private static CompoundTag data(ServerPlayer player) {
+        CompoundTag persistent = player.getPersistentData();
+        if (!persistent.contains(ROOT, Tag.TAG_COMPOUND)) {
+            persistent.put(ROOT, new CompoundTag());
+        }
+        return persistent.getCompound(ROOT);
+    }
+
+    public static void ensureInitialized(ServerPlayer player) {
+        CompoundTag tag = data(player);
+        if (!tag.getBoolean(INITIALIZED)) {
+            generateStock(tag);
+            tag.putBoolean(INITIALIZED, true);
+            tag.putInt(ELAPSED, 0);
+        }
+    }
+
+    /** Called once per server player tick; offline time is therefore naturally paused. */
+    public static void tick(ServerPlayer player) {
+        CompoundTag tag = data(player);
+        if (!tag.getBoolean(INITIALIZED)) return;
+
+        int elapsed = tag.getInt(ELAPSED) + 1;
+        if (elapsed >= ShopCatalog.REFRESH_TICKS) {
+            generateStock(tag);
+            elapsed = 0;
+        }
+        tag.putInt(ELAPSED, elapsed);
+    }
+
+    private static void generateStock(CompoundTag tag) {
+        List<ShopCatalog.Entry> pool = ShopCatalog.availableEntries();
+        ListTag stock = new ListTag();
+        List<ShopCatalog.Entry> selected = new ArrayList<>();
+
+        while (!pool.isEmpty() && selected.size() < ShopCatalog.STOCK_SIZE) {
+            int totalWeight = pool.stream().mapToInt(ShopCatalog.Entry::weight).sum();
+            int roll = RANDOM.nextInt(Math.max(1, totalWeight));
+            int chosenIndex = 0;
+            for (int i = 0; i < pool.size(); i++) {
+                roll -= pool.get(i).weight();
+                if (roll < 0) {
+                    chosenIndex = i;
+                    break;
+                }
+            }
+            selected.add(pool.remove(chosenIndex));
+        }
+
+        for (ShopCatalog.Entry entry : selected) {
+            stock.add(StringTag.valueOf(entry.id().toString()));
+        }
+        tag.put(STOCK, stock);
+    }
+
+    public static List<ResourceLocation> stock(ServerPlayer player) {
+        ensureInitialized(player);
+        ListTag list = data(player).getList(STOCK, Tag.TAG_STRING);
+        List<ResourceLocation> result = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            ResourceLocation id = ResourceLocation.tryParse(list.getString(i));
+            if (id != null && ForgeRegistries.ITEMS.containsKey(id)) result.add(id);
+        }
+        return List.copyOf(result);
+    }
+
+    public static int remainingTicks(ServerPlayer player) {
+        ensureInitialized(player);
+        return Math.max(0, ShopCatalog.REFRESH_TICKS - data(player).getInt(ELAPSED));
+    }
+
+    public static boolean purchase(ServerPlayer player, int slot) {
+        List<ResourceLocation> current = stock(player);
+        if (slot < 0 || slot >= current.size()) return false;
+
+        ResourceLocation id = current.get(slot);
+        ShopCatalog.Entry entry = ShopCatalog.find(id);
+        if (entry == null || entry.item() == null) return false;
+        if (!com.sdich234.questbound.quest.QuestPlayerData.trySpendKsury(player, entry.price())) return false;
+
+        ItemStack stack = new ItemStack(entry.item());
+        Inventory inventory = player.getInventory();
+        if (!inventory.add(stack)) {
+            player.drop(stack, false);
+        }
+
+        ListTag updated = new ListTag();
+        for (int i = 0; i < current.size(); i++) {
+            if (i != slot) updated.add(StringTag.valueOf(current.get(i).toString()));
+        }
+        data(player).put(STOCK, updated);
+        return true;
+    }
+}
