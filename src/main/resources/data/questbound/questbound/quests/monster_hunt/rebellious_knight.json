@@ -1,0 +1,18 @@
+{
+  "title": "Мятежный рыцарь",
+  "description": "Отыщи древнюю палату Железокованного и одолей закованного в броню рыцаря.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 150
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:ferrous_wroughtnaut",
+      "count": 1
+    }
+  ]
+}
