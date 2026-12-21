@@ -15,15 +15,17 @@ public final class ShopCatalog {
     public static final int STOCK_SIZE = 6;
     public static final int REFRESH_TICKS = 20 * 60 * 60;
 
+    // Prices are scaled to quest rewards: common 10-30, uncommon 35-60,
+    // rare 70-100, epic 120-160, legendary 200-250 Ksury.
     private static final List<Entry> ENTRIES = List.of(
-            new Entry("mowziesmobs:dart", "common", 80, 20),
-            new Entry("aquamirae:esca", "common", 90, 18),
-            new Entry("aquamirae:cooked_spinefish", "common", 120, 18),
-            new Entry("mowziesmobs:foliaath_seed", "uncommon", 260, 13),
-            new Entry("aquamirae:fin", "uncommon", 320, 12),
-            new Entry("mowziesmobs:spear", "uncommon", 420, 11),
-            new Entry("mowziesmobs:blowgun", "rare", 760, 8),
-            new Entry("mowziesmobs:glowing_jelly", "rare", 680, 9)
+            new Entry("mowziesmobs:dart", "common", 15, 20),
+            new Entry("aquamirae:esca", "common", 20, 18),
+            new Entry("aquamirae:cooked_spinefish", "common", 30, 18),
+            new Entry("mowziesmobs:foliaath_seed", "uncommon", 40, 13),
+            new Entry("aquamirae:fin", "uncommon", 50, 12),
+            new Entry("mowziesmobs:spear", "uncommon", 60, 11),
+            new Entry("mowziesmobs:blowgun", "rare", 100, 8),
+            new Entry("mowziesmobs:glowing_jelly", "rare", 80, 9)
     );
 
     private ShopCatalog() {
