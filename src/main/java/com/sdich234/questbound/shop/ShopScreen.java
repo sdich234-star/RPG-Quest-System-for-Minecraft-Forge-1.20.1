@@ -11,11 +11,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
-/** Six-slot dark-fantasy storefront. Item icons use each mod's own item PNG texture. */
+/** Six-slot dark-fantasy storefront with larger item artwork and paid refresh. */
 public final class ShopScreen extends Screen {
     private static volatile ShopNetwork.ShopSnapshot snapshot;
     private static long snapshotReceivedAt;
     private static int pendingSlot = -1;
+    private static boolean refreshPending;
 
     public ShopScreen() {
         super(Component.literal("Лавка Ксуров"));
@@ -25,12 +26,14 @@ public final class ShopScreen extends Screen {
         snapshot = value;
         snapshotReceivedAt = System.currentTimeMillis();
         pendingSlot = -1;
+        refreshPending = false;
     }
 
     @Override
     protected void init() {
         snapshot = null;
         pendingSlot = -1;
+        refreshPending = false;
         ShopNetwork.requestShop();
     }
 
@@ -53,7 +56,7 @@ public final class ShopScreen extends Screen {
         int columns = 3;
         int gap = 10;
         int cardW = Math.max(100, (width - 72 - gap * 2) / columns);
-        int cardH = Math.max(118, (height - 150) / 2);
+        int cardH = Math.max(118, (height - 208) / 2);
         int startX = (width - (cardW * columns + gap * 2)) / 2;
         int startY = 62;
 
@@ -71,17 +74,30 @@ public final class ShopScreen extends Screen {
             ItemStack stack = id == null ? ItemStack.EMPTY
                     : BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
             if (!stack.isEmpty()) {
-                int iconX = x + (cardW - 16) / 2;
-                g.renderItem(stack, iconX, y + 13);
+                int iconX = x + (cardW - 32) / 2;
+                g.pose().pushPose();
+                g.pose().translate(iconX, y + 8, 0);
+                g.pose().scale(2.0F, 2.0F, 1.0F);
+                g.renderItem(stack, 0, 0);
+                g.pose().popPose();
                 if (hovered) g.renderTooltip(font, stack, mouseX, mouseY);
             }
 
             String name = stack.isEmpty() ? item.id() : stack.getHoverName().getString();
-            g.drawCenteredString(font, trim(name, cardW - 12), x + cardW / 2, y + 43, 0xFFE8E1EA);
+            g.pose().pushPose();
+            g.pose().translate(x + cardW / 2.0, y + 51, 0);
+            g.pose().scale(1.12F, 1.12F, 1.0F);
+            g.drawCenteredString(font, trim(name, cardW - 16), 0, 0, 0xFFE8E1EA);
+            g.pose().popPose();
+
             String rarity = rarityName(item.rarity());
-            g.drawCenteredString(font, rarity, x + cardW / 2, y + 60,
+            g.pose().pushPose();
+            g.pose().translate(x + cardW / 2.0, y + 71, 0);
+            g.pose().scale(1.08F, 1.08F, 1.0F);
+            g.drawCenteredString(font, rarity, 0, 0,
                     rarityColor(item.rarity(), System.currentTimeMillis()));
-            g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 79, 0xFFE4C8FF);
+            g.pose().popPose();
+            g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 91, 0xFFE4C8FF);
 
             int buttonY = y + cardH - 27;
             int buttonColor = data.balance() >= item.price() ? 0xFF514067 : 0xFF35343A;
@@ -91,11 +107,31 @@ public final class ShopScreen extends Screen {
         }
 
         int elapsedClientTicks = (int) Math.max(0, (System.currentTimeMillis() - snapshotReceivedAt) / 50L);
-        int remaining = Math.max(0, data.remainingTicks() - elapsedClientTicks);
-        int seconds = remaining / 20;
-        String timer = String.format("Обновление ассортимента через %02d:%02d",
-                seconds / 60, seconds % 60);
-        g.drawCenteredString(font, timer, width / 2, height - 35, 0xFFD8C9E5);
+        int autoRemaining = Math.max(0, data.remainingTicks() - elapsedClientTicks);
+        int autoSeconds = autoRemaining / 20;
+        String autoTimer = String.format("Автообновление через %02d:%02d",
+                autoSeconds / 60, autoSeconds % 60);
+        g.drawCenteredString(font, autoTimer, width / 2, height - 28, 0xFFD8C9E5);
+
+        int resetRemaining = Math.max(0, data.manualRefreshResetRemainingTicks() - elapsedClientTicks);
+        int resetSeconds = resetRemaining / 20;
+        String resetTimer = String.format("Сброс цены через %02d:%02d",
+                resetSeconds / 120, (resetSeconds / 2) % 60);
+        g.drawCenteredString(font, resetTimer, width / 2, height - 43, 0xFFAAA0B5);
+
+        int refreshX = width / 2 - 104;
+        int refreshY = height - 68;
+        boolean refreshHovered = mouseX >= refreshX && mouseX <= refreshX + 208
+                && mouseY >= refreshY && mouseY <= refreshY + 20;
+        boolean canAffordRefresh = data.balance() >= data.manualRefreshPrice();
+        int refreshColor = refreshPending ? 0xFF38313F
+                : refreshHovered ? 0xFF795B98 : canAffordRefresh ? 0xFF514067 : 0xFF35343A;
+        g.fill(refreshX, refreshY, refreshX + 208, refreshY + 20, refreshColor);
+        String refreshLabel = refreshPending ? "Обновление..."
+                : "Обновить ассортимент — " + data.manualRefreshPrice() + " Ксуров";
+        g.drawCenteredString(font, refreshLabel, width / 2, refreshY + 6,
+                canAffordRefresh ? 0xFFFFFFFF : 0xFFAAA4AA);
+
         g.drawString(font, "Esc — назад", 24, height - 27, 0xFFAAA3B0);
         super.render(g, mouseX, mouseY, partialTick);
     }
@@ -140,10 +176,20 @@ public final class ShopScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || snapshot == null) return super.mouseClicked(mouseX, mouseY, button);
+
+        int refreshX = width / 2 - 104;
+        int refreshY = height - 68;
+        if (!refreshPending && mouseX >= refreshX && mouseX <= refreshX + 208
+                && mouseY >= refreshY && mouseY <= refreshY + 20) {
+            refreshPending = true;
+            ShopNetwork.manualRefresh();
+            return true;
+        }
+
         List<ShopNetwork.ShopItem> items = snapshot.items();
         int gap = 10;
         int cardW = Math.max(100, (width - 72 - gap * 2) / 3);
-        int cardH = Math.max(118, (height - 150) / 2);
+        int cardH = Math.max(118, (height - 208) / 2);
         int startX = (width - (cardW * 3 + gap * 2)) / 2;
         int startY = 62;
         for (int i = 0; i < items.size(); i++) {
