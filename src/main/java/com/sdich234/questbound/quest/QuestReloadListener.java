@@ -59,6 +59,10 @@ public final class QuestReloadListener extends SimpleJsonResourceReloadListener 
         String title = requiredString(json, "title");
         String description = json.has("description") ? json.get("description").getAsString() : "";
         String category = requiredString(json, "category");
+        String rarity = json.has("rarity") ? json.get("rarity").getAsString().trim().toLowerCase() : "common";
+        if (!List.of("common", "uncommon", "rare", "epic", "legendary", "sacred").contains(rarity)) {
+            throw new JsonParseException("Unknown quest rarity: " + rarity);
+        }
         boolean hidden = json.has("hidden") && json.get("hidden").getAsBoolean();
 
         JsonObject reward = json.has("reward") ? json.getAsJsonObject("reward") : new JsonObject();
@@ -93,7 +97,7 @@ public final class QuestReloadListener extends SimpleJsonResourceReloadListener 
             throw new JsonParseException("A quest must contain at least one objective.");
         }
 
-        return new QuestDefinition(id, title, description, category, hidden,
+        return new QuestDefinition(id, title, description, category, rarity, hidden,
                 ksuryReward, prerequisites, objectives);
     }
 
