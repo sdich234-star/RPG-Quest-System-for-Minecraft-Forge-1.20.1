@@ -547,9 +547,9 @@ public final class QuestTreeScreen extends Screen {
             case "story" -> 0xFFD5A64A;
             case "monster_hunt" -> 0xFFB94B45;
             case "combat" -> 0xFFE58A42;
-            case "magic" -> 0xFF58B96B;
-            case "exploration" -> 0xFFD2B48C;
-            case "crafting" -> 0xFFD5D7DC;
+            case "magic" -> 0xFFA66BE0;
+            case "exploration" -> 0xFF63A85C;
+            case "crafting" -> 0xFFD2B48C;
             case "legacy" -> 0xFFC5B9A0;
             default -> 0xFFE5E1DA;
         };
