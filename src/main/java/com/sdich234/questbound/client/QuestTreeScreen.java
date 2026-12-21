@@ -71,8 +71,26 @@ public final class QuestTreeScreen extends Screen {
         for (QuestNetwork.QuestView quest : snapshot.quests()) {
             if (quest.category().equals(selectedCategory)) result.add(quest);
         }
-        result.sort(Comparator.comparing(QuestNetwork.QuestView::id));
+        result.sort(Comparator
+                .comparingInt((QuestNetwork.QuestView quest) -> rarityOrder(quest.rarity()))
+                .thenComparing(QuestNetwork.QuestView::id));
         return result;
+    }
+
+    /**
+     * Quest cards are ordered from the lowest rarity at the top
+     * to the highest rarity at the bottom of each category.
+     */
+    private int rarityOrder(String rarity) {
+        return switch (rarity) {
+            case "common" -> 0;
+            case "uncommon" -> 1;
+            case "rare" -> 2;
+            case "epic" -> 3;
+            case "legendary" -> 4;
+            case "sacred" -> 5;
+            default -> 6;
+        };
     }
 
     @Override
