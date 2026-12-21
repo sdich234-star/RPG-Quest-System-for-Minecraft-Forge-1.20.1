@@ -2,6 +2,7 @@ package com.sdich234.questbound.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.sdich234.questbound.network.QuestNetwork;
+import com.sdich234.questbound.shop.ShopScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -86,10 +87,18 @@ public final class QuestTreeScreen extends Screen {
         String balance = snapshot == null ? "…" : Integer.toString(snapshot.ksury());
         int currencyX = width - 164;
         int currencyY = 14;
+        boolean currencyHovered = mouseX >= currencyX && mouseX <= currencyX + 148
+                && mouseY >= currencyY && mouseY <= currencyY + 25;
         drawCurrencyFrame(graphics, currencyX, currencyY, 148, 25);
+        if (currencyHovered) {
+            graphics.fill(currencyX - 2, currencyY - 2, currencyX + 150, currencyY, 0xFFCFA2F2);
+            graphics.fill(currencyX - 2, currencyY + 25, currencyX + 150, currencyY + 27, 0xFFCFA2F2);
+            graphics.fill(currencyX - 2, currencyY, currencyX, currencyY + 25, 0xFFCFA2F2);
+            graphics.fill(currencyX + 148, currencyY, currencyX + 150, currencyY + 25, 0xFFCFA2F2);
+        }
         drawKsuryIcon(graphics, currencyX + 8, currencyY + 8, 1);
         graphics.drawString(font, Component.literal("Ксуры: " + balance),
-                currencyX + 25, currencyY + 9, 0xFFF0D9FF, false);
+                currencyX + 25, currencyY + 9, currencyHovered ? 0xFFFFFFFF : 0xFFF0D9FF, false);
 
         int sideX = 16;
         int sideY = 48;
@@ -712,6 +721,14 @@ public final class QuestTreeScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+
+        int currencyX = width - 164;
+        int currencyY = 14;
+        if (mouseX >= currencyX && mouseX <= currencyX + 148
+                && mouseY >= currencyY && mouseY <= currencyY + 25) {
+            Minecraft.getInstance().setScreen(new ShopScreen());
+            return true;
+        }
 
         int sideX = 16;
         int sideY = 48;
