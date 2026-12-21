@@ -8,19 +8,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** Server-authoritative, per-player shop stock and online-world timer. */
+/** Server-authoritative, per-player shop stock and online-world timers. */
 public final class ShopService {
     private static final String ROOT = "questbound";
     private static final String INITIALIZED = "shop_initialized";
     private static final String STOCK = "shop_stock";
     private static final String ELAPSED = "shop_elapsed_ticks";
+    private static final String MANUAL_REFRESH_COUNT = "shop_manual_refresh_count";
+    private static final String MANUAL_REFRESH_ELAPSED = "shop_manual_refresh_elapsed_ticks";
     private static final Random RANDOM = new Random();
 
     private ShopService() {
@@ -40,6 +41,8 @@ public final class ShopService {
             generateStock(tag);
             tag.putBoolean(INITIALIZED, true);
             tag.putInt(ELAPSED, 0);
+            tag.putInt(MANUAL_REFRESH_COUNT, 0);
+            tag.putInt(MANUAL_REFRESH_ELAPSED, 0);
         }
     }
 
@@ -54,6 +57,13 @@ public final class ShopService {
             elapsed = 0;
         }
         tag.putInt(ELAPSED, elapsed);
+
+        int manualElapsed = tag.getInt(MANUAL_REFRESH_ELAPSED) + 1;
+        if (manualElapsed >= ShopCatalog.MANUAL_REFRESH_RESET_TICKS) {
+            tag.putInt(MANUAL_REFRESH_COUNT, 0);
+            manualElapsed = 0;
+        }
+        tag.putInt(MANUAL_REFRESH_ELAPSED, manualElapsed);
     }
 
     private static void generateStock(CompoundTag tag) {
@@ -95,6 +105,32 @@ public final class ShopService {
     public static int remainingTicks(ServerPlayer player) {
         ensureInitialized(player);
         return Math.max(0, ShopCatalog.REFRESH_TICKS - data(player).getInt(ELAPSED));
+    }
+
+    public static int manualRefreshPrice(ServerPlayer player) {
+        ensureInitialized(player);
+        int count = Math.max(0, data(player).getInt(MANUAL_REFRESH_COUNT));
+        long price = (long) (count + 1) * ShopCatalog.MANUAL_REFRESH_PRICE_STEP;
+        return (int) Math.min(Integer.MAX_VALUE, price);
+    }
+
+    public static int manualRefreshResetRemainingTicks(ServerPlayer player) {
+        ensureInitialized(player);
+        return Math.max(0, ShopCatalog.MANUAL_REFRESH_RESET_TICKS
+                - data(player).getInt(MANUAL_REFRESH_ELAPSED));
+    }
+
+    public static boolean manualRefresh(ServerPlayer player) {
+        ensureInitialized(player);
+        int price = manualRefreshPrice(player);
+        if (!com.sdich234.questbound.quest.QuestPlayerData.trySpendKsury(player, price)) {
+            return false;
+        }
+
+        CompoundTag tag = data(player);
+        generateStock(tag);
+        tag.putInt(MANUAL_REFRESH_COUNT, tag.getInt(MANUAL_REFRESH_COUNT) + 1);
+        return true;
     }
 
     public static boolean purchase(ServerPlayer player, int slot) {
