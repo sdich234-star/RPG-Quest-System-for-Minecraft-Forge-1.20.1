@@ -22,5 +22,11 @@
   "questbound.category.magic": "Магия",
   "questbound.category.exploration": "Исследование",
   "questbound.category.crafting": "Ремесло",
-  "questbound.category.legacy": "Наследие"
+  "questbound.category.legacy": "Наследие",
+  "questbound.rarity.common": "Обычный",
+  "questbound.rarity.uncommon": "Необычный",
+  "questbound.rarity.rare": "Редкий",
+  "questbound.rarity.epic": "Эпический",
+  "questbound.rarity.legendary": "Легендарный",
+  "questbound.rarity.sacred": "Священный"
 }
