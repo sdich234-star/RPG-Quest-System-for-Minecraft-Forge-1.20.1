@@ -161,13 +161,6 @@ public final class QuestTreeScreen extends Screen {
                         : Component.translatable("screen.questbound.locked").getString();
                 graphics.drawString(font, state, cardX + 22, y + 25,
                         quest.completed() ? 0xFF9BC58D : MUTED, false);
-                int objectiveDone = 0;
-                for (QuestNetwork.ObjectiveView objective : quest.objectives()) {
-                    if (objective.progress() >= objective.count()) objectiveDone++;
-                }
-                String progress = objectiveDone + "/" + quest.objectives().size();
-                graphics.drawString(font, progress, cardX + cardW - font.width(progress) - 8,
-                        y + 25, GOLD, false);
                 String rarityLabel = Component.translatable("questbound.rarity." + quest.rarity()).getString();
                 graphics.drawString(font, rarityLabel, cardX + 22, y + 42, rarityColor(quest.rarity(), System.currentTimeMillis()), false);
             }
