@@ -6,6 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -198,12 +201,28 @@ public final class QuestTreeScreen extends Screen {
 
         for (QuestNetwork.ObjectiveView objective : selected.objectives()) {
             if (cursorY > height - 92) break;
-            String target = objective.target();
-            int slash = target.indexOf(':');
-            if (slash >= 0) target = target.substring(slash + 1);
-            graphics.drawString(font, trim(target, panelWidth - 20),
-                    textX, cursorY, TEXT, false);
-            cursorY += 12;
+            ResourceLocation targetId = ResourceLocation.tryParse(objective.target());
+            ItemStack targetStack = targetId == null ? ItemStack.EMPTY
+                    : BuiltInRegistries.ITEM.getOptional(targetId).map(ItemStack::new).orElse(ItemStack.EMPTY);
+
+            Component targetName;
+            if (!targetStack.isEmpty()) {
+                // Item names come from Minecraft's own language files, so they follow the player's language.
+                targetName = targetStack.getHoverName();
+                graphics.renderItem(targetStack, textX, cursorY - 4);
+                graphics.drawString(font, trim(targetName.getString(), panelWidth - 42),
+                        textX + 22, cursorY, TEXT, false);
+            } else {
+                Component entityName = targetId == null ? null
+                        : BuiltInRegistries.ENTITY_TYPE.getOptional(targetId)
+                                .map(type -> Component.translatable(type.getDescriptionId())).orElse(null);
+                String fallback = targetId == null ? objective.target()
+                        : targetId.getPath().replace('_', ' ');
+                targetName = entityName == null ? Component.literal(fallback) : entityName;
+                graphics.drawString(font, trim(targetName.getString(), panelWidth - 20),
+                        textX, cursorY, TEXT, false);
+            }
+            cursorY += 18;
             String count = objective.progress() + " / " + objective.count();
             graphics.drawString(font, count, textX, cursorY, MUTED, false);
             int barW = panelWidth - 20;
