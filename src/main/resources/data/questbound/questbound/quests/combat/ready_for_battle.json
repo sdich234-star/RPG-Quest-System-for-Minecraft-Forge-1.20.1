@@ -1,0 +1,18 @@
+{
+  "title": "Готов к битве",
+  "description": "Настоящий боец знает цену защите. Создай щит.",
+  "category": "combat",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 10
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:shield",
+      "count": 1
+    }
+  ]
+}
