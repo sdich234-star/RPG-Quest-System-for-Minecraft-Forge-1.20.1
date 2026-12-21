@@ -137,9 +137,6 @@ public final class QuestTreeScreen extends Screen {
             int cardW = centerW - 24;
             int cardH = 58;
             int stride = 74;
-            int lineX = cardX + 13;
-            graphics.fill(lineX - 1, listTop + 8, lineX + 1,
-                    Math.min(height - 35, listTop + quests.size() * stride - 12), 0xFF80613A);
 
             for (int i = 0; i < quests.size(); i++) {
                 QuestNetwork.QuestView quest = quests.get(i);
@@ -151,10 +148,9 @@ public final class QuestTreeScreen extends Screen {
                         : quest.active() ? 0xFF403322 : 0xFF292521;
                 if (selected) background = 0xFF59432B;
                 drawDungeonPanel(graphics, cardX, y, cardW, cardH, selectedCategory, selected);
-                drawRarityFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
+                drawCategoryFrame(graphics, cardX, y, cardW, cardH, selectedCategory);
                 graphics.fill(cardX + 3, y + 9, cardX + 5, y + cardH - 9,
-                        quest.completed() ? 0xFF78A66B : quest.active() ? categoryAccent(selectedCategory) : 0xFF777980);
-                graphics.fill(lineX - 3, y + 10, lineX + 4, y + 17, categoryAccent(selectedCategory));
+                        categoryAccent(selectedCategory));
 
                 graphics.drawString(font, trim(quest.title(), cardW - 34),
                         cardX + 22, y + 8, quest.completed() ? 0xFF9BC58D : TEXT, false);
@@ -273,24 +269,12 @@ public final class QuestTreeScreen extends Screen {
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
-    private void drawRarityFrame(GuiGraphics g, int x, int y, int w, int h, String rarity) {
-        long now = System.currentTimeMillis();
-        int color = rarityColor(rarity, now);
-        int secondary = switch (rarity) {
-            case "legendary" -> 0xFFFFFF55;
-            case "sacred" -> 0xFF858D9C;
-            default -> color;
-        };
-        if (rarity.equals("common")) return;
+    private void drawCategoryFrame(GuiGraphics g, int x, int y, int w, int h, String category) {
+        int color = categoryAccent(category);
         g.fill(x + 2, y + 1, x + w - 2, y + 2, color);
-        g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, secondary);
-        g.fill(x + 1, y + 2, x + 2, y + h - 2, secondary);
-        g.fill(x + w - 2, y + 2, x + w - 2 + 1, y + h - 2, color);
-        if (rarity.equals("legendary") || rarity.equals("sacred")) {
-            int glow = (int) ((Math.sin(now / 260.0) + 1.0) * 34) + 28;
-            int shimmer = (glow << 24) | (color & 0x00FFFFFF);
-            g.fill(x + 4, y + 3, x + w - 4, y + 4, shimmer);
-        }
+        g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, color);
+        g.fill(x + 1, y + 2, x + 2, y + h - 2, color);
+        g.fill(x + w - 2, y + 2, x + w - 1, y + h - 2, color);
     }
 
     /**
@@ -563,9 +547,9 @@ public final class QuestTreeScreen extends Screen {
             case "story" -> 0xFFD5A64A;
             case "monster_hunt" -> 0xFFB94B45;
             case "combat" -> 0xFFE58A42;
-            case "magic" -> 0xFFA66BE0;
-            case "exploration" -> 0xFF63A85C;
-            case "crafting" -> 0xFFB78B62;
+            case "magic" -> 0xFF58B96B;
+            case "exploration" -> 0xFFD2B48C;
+            case "crafting" -> 0xFFD5D7DC;
             case "legacy" -> 0xFFC5B9A0;
             default -> 0xFFE5E1DA;
         };
