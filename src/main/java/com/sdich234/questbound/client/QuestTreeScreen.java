@@ -29,8 +29,7 @@ public final class QuestTreeScreen extends Screen {
     private static final int TEXT = 0xFFE5E1DA;
     private static final int MUTED = 0xFFA5A2A0;
     private static final List<String> CATEGORY_IDS = List.of(
-            "story", "monster_hunt", "combat", "magic", "exploration",
-            "travel", "crafting", "survival", "legacy"
+            "story", "monster_hunt", "combat", "magic", "exploration", "crafting", "legacy"
     );
     private static final Map<String, String> CATEGORY_KEYS = Map.of(
             "story", "questbound.category.story",
@@ -38,16 +37,16 @@ public final class QuestTreeScreen extends Screen {
             "combat", "questbound.category.combat",
             "magic", "questbound.category.magic",
             "exploration", "questbound.category.exploration",
-            "travel", "questbound.category.travel",
             "crafting", "questbound.category.crafting",
-            "survival", "questbound.category.survival",
             "legacy", "questbound.category.legacy"
     );
 
     private static volatile QuestNetwork.TreeSnapshot latestSnapshot;
     private String selectedCategory = "story";
+    private String previousCategory = "story";
     private String selectedQuestId;
     private int scrollOffset;
+    private long categoryChangedAt = System.currentTimeMillis();
 
     public QuestTreeScreen() {
         super(Component.translatable("screen.questbound.quest_tree"));
@@ -77,9 +76,13 @@ public final class QuestTreeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, categoryBackdrop(selectedCategory));
-        drawDungeonPanel(graphics, 8, 8, width - 16, height - 16, selectedCategory, false);
-        drawCobweb(graphics, 12, 12, 22);
+        drawCategoryScene(graphics, previousCategory, 255);
+        long elapsed = System.currentTimeMillis() - categoryChangedAt;
+        int sceneAlpha = (int) Math.min(255, elapsed * 255L / 420L);
+        if (sceneAlpha > 0) drawCategoryScene(graphics, selectedCategory, sceneAlpha);
+        if (sceneAlpha < 255) {
+            graphics.fill(0, 0, width, height, (Math.max(0, 255 - sceneAlpha) << 24));
+        }
 
         graphics.drawString(font, title, 22, 22, GOLD, false);
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
@@ -243,74 +246,191 @@ public final class QuestTreeScreen extends Screen {
 
 
     /**
-     * Hand-drawn HD pixel-art dungeon panel: layered stone, uneven mortar,
-     * chipped highlights and stepped corners. Kept procedural so it scales
-     * cleanly at different GUI sizes without external texture dependencies.
+     * Clean dark-fantasy panels. The old faux-brick texture is intentionally
+     * removed; category artwork now fills the screen behind these restrained overlays.
      */
     private void drawDungeonPanel(GuiGraphics g, int x, int y, int w, int h, String motif, boolean selected) {
         if (w <= 4 || h <= 4) return;
-        int base = categoryPanelBase(motif);
-        int deep = categoryPanelDeep(motif);
-        int mortar = categoryMortar(motif);
-        int highlight = categoryHighlight(motif);
-        int border = selected ? lighten(base, 22) : lighten(base, 7);
-        int inner = selected ? lighten(deep, 15) : deep;
-        g.fill(x + 3, y, x + w - 3, y + h, border);
-        g.fill(x, y + 3, x + w, y + h - 3, border);
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, inner);
-        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, base);
-        // The category palette now colors the complete stone surface.
-        for (int row = 0, yy = y + 9; yy < y + h - 8; row++, yy += 13) {
-            g.fill(x + 6, yy, x + w - 6, yy + 1, mortar);
-            int offset = (row % 2) * 9;
-            for (int xx = x + 8 + offset; xx < x + w - 8; xx += 22) {
-                g.fill(xx, yy + 2, Math.min(xx + 1, x + w - 6), Math.min(yy + 10, y + h - 5), mortar);
-                if (((xx / 22 + row * 3) % 4) == 0) {
-                    g.fill(xx + 3, yy + 4, xx + 7, yy + 5, highlight);
-                    g.fill(xx + 4, yy + 5, xx + 6, yy + 6, deep);
-                }
-            }
+        int accent = categoryAccent(motif);
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xB9101118);
+        g.fill(x, y + 3, x + 2, y + h - 3, 0xE0202028);
+        g.fill(x + w - 2, y + 3, x + w, y + h - 3, 0xE0202028);
+        g.fill(x + 3, y, x + w - 3, y + 2, selected ? accent : 0xAA777780);
+        g.fill(x + 3, y + h - 2, x + w - 3, y + h, 0xAA171820);
+        if (selected) {
+            g.fill(x + 3, y + 3, x + 5, y + h - 3, accent);
+            g.fill(x + 5, y + 3, x + w - 5, y + 4, 0x66888888);
         }
-        for (int i = 0; i < Math.max(5, w / 30); i++) {
-            int px = x + 8 + Math.floorMod(i * 37 + motif.hashCode(), Math.max(1, w - 18));
-            int py = y + 8 + Math.floorMod(i * 19 + motif.length() * 7, Math.max(1, h - 18));
-            g.fill(px, py, px + 2, py + 1, i % 3 == 0 ? highlight : lighten(base, 12));
+    }
+
+    /** Draws a category-specific, hand-built 2D pixel-art landscape. */
+    private void drawCategoryScene(GuiGraphics g, String category, int alpha) {
+        int sky = sceneColor(category, 0);
+        int far = sceneColor(category, 1);
+        int mid = sceneColor(category, 2);
+        int ground = sceneColor(category, 3);
+        g.fill(0, 0, width, height, withAlpha(sky, alpha));
+        // Pixelated dusk bands and distant silhouettes establish depth.
+        g.fill(0, height / 3, width, height * 2 / 3, withAlpha(far, alpha));
+        g.fill(0, height * 2 / 3, width, height, withAlpha(ground, alpha));
+        switch (category) {
+            case "story" -> drawStoryScene(g, alpha, far, mid, ground);
+            case "monster_hunt" -> drawHuntScene(g, alpha, far, mid, ground);
+            case "combat" -> drawCombatScene(g, alpha, far, mid, ground);
+            case "magic" -> drawMagicScene(g, alpha, far, mid, ground);
+            case "exploration" -> drawExplorationScene(g, alpha, far, mid, ground);
+            case "crafting" -> drawCraftingScene(g, alpha, far, mid, ground);
+            case "legacy" -> drawLegacyScene(g, alpha, far, mid, ground);
+            default -> drawStoryScene(g, alpha, far, mid, ground);
         }
-        if (motif.equals("exploration") || motif.equals("survival")) {
-            for (int i = 0; i < Math.max(4, w / 38); i++) {
-                int px = x + 8 + Math.floorMod(i * 31 + 7, Math.max(1, w - 20));
-                int py = y + h - 10 - (i % 4) * 2;
-                g.fill(px, py, px + 3, py + 2, highlight);
-                g.fill(px + 2, py - 3, px + 4, py, categoryAccent(motif));
-            }
-        } else if (motif.equals("crafting")) {
-            for (int i = 0; i < Math.max(3, w / 65); i++) {
-                int px = x + 12 + Math.floorMod(i * 43, Math.max(1, w - 28));
-                int py = y + 8 + (i % 3) * 4;
-                g.fill(px, py, px + 4, py + 2, 0xFFFFA34A);
-            }
-        } else if (motif.equals("magic") || motif.equals("legacy")) {
-            for (int i = 0; i < Math.max(3, w / 70); i++) {
-                int px = x + 14 + Math.floorMod(i * 47, Math.max(1, w - 30));
-                int py = y + 15 + (i % 4) * 17;
-                g.fill(px + 2, py, px + 4, py + 6, highlight);
-                g.fill(px, py + 2, px + 6, py + 4, categoryAccent(motif));
-            }
-        } else if (motif.equals("monster_hunt") || motif.equals("combat")) {
-            for (int i = 0; i < Math.max(3, w / 75); i++) {
-                int px = x + 12 + Math.floorMod(i * 53, Math.max(1, w - 26));
-                int py = y + h / 2 + (i % 3) * 9;
-                g.fill(px, py, px + 2, py + 8, highlight);
-                g.fill(px + 3, py + 3, px + 5, py + 9, deep);
-            }
+        // A subtle vignette keeps the central quest content readable.
+        g.fill(0, 0, width, 18, withAlpha(0xFF080A10, alpha / 3));
+        g.fill(0, height - 24, width, height, withAlpha(0xFF080A10, alpha / 2));
+    }
+
+    private int withAlpha(int color, int alpha) {
+        return ((Math.max(0, Math.min(255, alpha)) & 0xFF) << 24) | (color & 0x00FFFFFF);
+    }
+
+    private int sceneColor(String category, int layer) {
+        return switch (category) {
+            case "story" -> new int[]{0xFF49354B, 0xFF6D4A45, 0xFF473B3B, 0xFF292B32}[layer];
+            case "monster_hunt" -> new int[]{0xFF18252A, 0xFF263B35, 0xFF1B302B, 0xFF101D1C}[layer];
+            case "combat" -> new int[]{0xFF51403A, 0xFF78604A, 0xFF514638, 0xFF292A2B}[layer];
+            case "magic" -> new int[]{0xFF292344, 0xFF493B68, 0xFF302A50, 0xFF17182C}[layer];
+            case "exploration" -> new int[]{0xFF243B3B, 0xFF41634B, 0xFF294B3A, 0xFF172B27}[layer];
+            case "crafting" -> new int[]{0xFF44302B, 0xFF704538, 0xFF493027, 0xFF241D1B}[layer];
+            case "legacy" -> new int[]{0xFF343044, 0xFF5A5264, 0xFF3B3547, 0xFF201E2A}[layer];
+            default -> 0xFF25252B;
+        };
+    }
+
+    private void drawStoryScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        int horizon = height * 2 / 3;
+        // Sunset, distant mountain chain, winding road and castle silhouette.
+        g.fill(width * 3 / 4, height / 5, width * 3 / 4 + 30, height / 5 + 30, withAlpha(0xFFE6A75C, a));
+        for (int i = 0; i < 7; i++) {
+            int x = i * width / 6 - 20;
+            g.fill(x, horizon - 45 - (i % 3) * 18, x + width / 5, horizon + 8, withAlpha(i % 2 == 0 ? 0xFF514253 : 0xFF393747, a));
         }
-        // Pixel-stepped rounded corners and a worn highlight rim.
-        g.fill(x + 5, y + 2, x + w - 5, y + 4, border);
-        g.fill(x + 2, y + 5, x + 4, y + h - 5, border);
-        g.fill(x + w - 4, y + 5, x + w - 2, y + h - 5, border);
-        g.fill(x + 5, y + h - 4, x + w - 5, y + h - 2, border);
-        g.fill(x + 7, y + 5, x + w - 7, y + 6, highlight);
-        if (w > 90 && h > 70) drawCobweb(g, x + 5, y + 5, Math.min(17, w / 5));
+        int cx = width / 2, base = horizon - 10;
+        g.fill(cx - 45, base - 75, cx + 45, base, withAlpha(0xFF292832, a));
+        g.fill(cx - 28, base - 104, cx - 10, base - 75, withAlpha(0xFF292832, a));
+        g.fill(cx + 12, base - 112, cx + 30, base - 75, withAlpha(0xFF292832, a));
+        g.fill(cx - 54, base - 78, cx - 36, base - 94, withAlpha(0xFF292832, a));
+        g.fill(cx + 36, base - 78, cx + 54, base - 94, withAlpha(0xFF292832, a));
+        g.fill(cx - 4, base - 32, cx + 5, base, withAlpha(0xFFE0B36B, a));
+        g.fill(cx - 12, base - 58, cx + 12, base - 38, withAlpha(0xFFB88A57, a));
+        g.fill(width / 2 - 12, horizon, width / 2 + 12, height, withAlpha(0xFF806044, a));
+        g.fill(width / 2 - 40, horizon + 25, width / 2 + 40, height, withAlpha(0xFF594536, a));
+    }
+
+    private void drawHuntScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        int horizon = height * 2 / 3;
+        // Dense black pines, marsh pools, a campfire and distant creature eyes.
+        for (int i = 0; i < 13; i++) {
+            int x = i * width / 12 - 12;
+            int top = height / 5 + (i % 4) * 13;
+            g.fill(x + 8, top + 32, x + 17, height, withAlpha(0xFF101C1B, a));
+            g.fill(x, top + 18, x + 25, top + 44, withAlpha(0xFF172925, a));
+            g.fill(x + 4, top, x + 21, top + 27, withAlpha(0xFF20352C, a));
+        }
+        g.fill(width / 3, horizon + 18, width / 3 + 75, horizon + 27, withAlpha(0xFF243C39, a));
+        g.fill(width / 3 + 14, horizon + 20, width / 3 + 58, horizon + 24, withAlpha(0xFF38534A, a));
+        g.fill(width * 3 / 4, height / 2, width * 3 / 4 + 5, height / 2 + 3, withAlpha(0xFFFF5145, a));
+        g.fill(width * 3 / 4 + 14, height / 2, width * 3 / 4 + 19, height / 2 + 3, withAlpha(0xFFFF5145, a));
+        g.fill(width / 2 - 3, horizon - 8, width / 2 + 4, horizon + 8, withAlpha(0xFFFF9A42, a));
+        g.fill(width / 2 - 8, horizon + 4, width / 2 + 9, horizon + 9, withAlpha(0xFF9D4331, a));
+    }
+
+    private void drawCombatScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        int floor = height * 2 / 3;
+        // Mountain monastery, training posts, crossed weapons and stone steps.
+        for (int i = 0; i < 5; i++) {
+            int x = i * width / 4 - 20;
+            g.fill(x, floor - 55 - (i % 2) * 20, x + width / 3, floor, withAlpha(0xFF62574D, a));
+        }
+        g.fill(width / 2 - 95, floor - 58, width / 2 + 95, floor - 45, withAlpha(0xFF92765A, a));
+        for (int i = 0; i < 4; i++) {
+            int x = width / 4 + i * width / 7;
+            g.fill(x, floor - 38, x + 8, floor + 14, withAlpha(0xFF49382D, a));
+            g.fill(x - 9, floor - 30, x + 17, floor - 23, withAlpha(0xFFB58A58, a));
+            g.fill(x - 5, floor - 50, x + 13, floor - 36, withAlpha(0xFF76513C, a));
+        }
+        g.fill(width / 2 - 80, floor + 20, width / 2 + 80, floor + 28, withAlpha(0xFF88745F, a));
+        g.fill(width / 2 - 55, floor + 34, width / 2 + 55, floor + 42, withAlpha(0xFF665747, a));
+    }
+
+    private void drawMagicScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        // Arcane tower, shelves, floating spellbooks and crystalline runes.
+        int tx = width * 3 / 4;
+        g.fill(tx - 32, height / 4, tx + 32, height * 3 / 4, withAlpha(0xFF29243F, a));
+        g.fill(tx - 43, height / 4 + 12, tx + 43, height / 4 + 22, withAlpha(0xFF75639A, a));
+        g.fill(tx - 18, height / 4 - 20, tx + 18, height / 4 + 12, withAlpha(0xFF40365F, a));
+        g.fill(tx - 7, height / 4 - 34, tx + 7, height / 4 - 18, withAlpha(0xFF9A7AD0, a));
+        for (int i = 0; i < 5; i++) {
+            int x = width / 4 + (i % 2) * 54;
+            int y = height / 3 + i * 19;
+            g.fill(x, y, x + 26, y + 5, withAlpha(0xFFB28AD9, a));
+            g.fill(x + 3, y - 7, x + 23, y, withAlpha(0xFF594B78, a));
+        }
+        for (int i = 0; i < 9; i++) {
+            int x = (i * 73 + 31) % Math.max(1, width);
+            int y = height / 5 + (i * 37) % Math.max(1, height / 2);
+            g.fill(x + 3, y, x + 6, y + 12, withAlpha(0xFFD4B7FF, a));
+            g.fill(x, y + 4, x + 9, y + 8, withAlpha(0xFF9C75D8, a));
+        }
+    }
+
+    private void drawExplorationScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        // Overgrown ruins, stepped waterfall and broad leaves.
+        int ruinX = width / 4;
+        g.fill(ruinX, height / 3, ruinX + 105, height * 2 / 3, withAlpha(0xFF6D7256, a));
+        for (int i = 0; i < 4; i++) {
+            g.fill(ruinX + i * 28, height / 3 - 13, ruinX + i * 28 + 17, height / 3 + 5, withAlpha(0xFF9A9870, a));
+        }
+        g.fill(width * 3 / 4, height / 3, width * 3 / 4 + 30, height, withAlpha(0xFF4E9D9A, a));
+        g.fill(width * 3 / 4 + 6, height / 3, width * 3 / 4 + 24, height, withAlpha(0xFF8AC9B9, a));
+        for (int i = 0; i < 11; i++) {
+            int x = (i * 67 + 13) % Math.max(1, width);
+            int y = height / 4 + (i * 29) % Math.max(1, height / 2);
+            g.fill(x, y, x + 22, y + 6, withAlpha(0xFF294E35, a));
+            g.fill(x + 7, y - 5, x + 15, y + 11, withAlpha(0xFF527A45, a));
+        }
+        g.fill(width / 2 - 15, height * 3 / 4, width / 2 + 15, height * 3 / 4 + 13, withAlpha(0xFFD1B46D, a));
+    }
+
+    private void drawCraftingScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        // Smithy interior with forge glow, anvil, hanging tools and stacked ingots.
+        g.fill(width / 4, height / 3, width * 3 / 4, height * 3 / 4, withAlpha(0xFF302321, a));
+        g.fill(width / 4 + 18, height / 3 + 20, width / 4 + 72, height / 3 + 73, withAlpha(0xFF8C3828, a));
+        g.fill(width / 4 + 28, height / 3 + 29, width / 4 + 61, height / 3 + 63, withAlpha(0xFFFF9A43, a));
+        g.fill(width / 4 + 36, height / 3 + 39, width / 4 + 54, height / 3 + 57, withAlpha(0xFFFFD16A, a));
+        int anvil = width * 2 / 3;
+        g.fill(anvil - 28, height * 2 / 3, anvil + 28, height * 2 / 3 + 10, withAlpha(0xFF85878C, a));
+        g.fill(anvil - 17, height * 2 / 3 - 12, anvil + 17, height * 2 / 3, withAlpha(0xFFB4B6B8, a));
+        for (int i = 0; i < 4; i++) {
+            int x = width / 3 + i * 23;
+            g.fill(x, height / 4, x + 4, height / 4 + 35, withAlpha(0xFF9B8B76, a));
+            g.fill(x - 4, height / 4 + 28, x + 10, height / 4 + 34, withAlpha(0xFFB2A18B, a));
+        }
+    }
+
+    private void drawLegacyScene(GuiGraphics g, int a, int far, int mid, int ground) {
+        // Ancient throne hall, tall columns, relics and a gilded central throne.
+        for (int i = 0; i < 6; i++) {
+            int x = i * width / 5;
+            g.fill(x + 8, height / 5, x + 24, height * 4 / 5, withAlpha(0xFF77717A, a));
+            g.fill(x, height / 5 - 8, x + 32, height / 5 + 5, withAlpha(0xFFB2A17D, a));
+            g.fill(x, height * 4 / 5 - 3, x + 32, height * 4 / 5 + 8, withAlpha(0xFF9A8B70, a));
+        }
+        int cx = width / 2;
+        g.fill(cx - 42, height / 3, cx + 42, height * 3 / 4, withAlpha(0xFF5D493C, a));
+        g.fill(cx - 30, height / 3 - 22, cx - 18, height / 3 + 5, withAlpha(0xFFD6B66C, a));
+        g.fill(cx + 18, height / 3 - 22, cx + 30, height / 3 + 5, withAlpha(0xFFD6B66C, a));
+        g.fill(cx - 26, height / 3 + 8, cx + 26, height / 3 + 18, withAlpha(0xFFC9A85F, a));
+        g.fill(cx - 8, height / 2, cx + 8, height / 2 + 22, withAlpha(0xFFE5D49C, a));
+        g.fill(cx - 3, height / 2 + 4, cx + 3, height / 2 + 18, withAlpha(0xFF8D6EC0, a));
     }
 
     private int categoryBackdrop(String category) {
@@ -332,8 +452,6 @@ public final class QuestTreeScreen extends Screen {
             case "monster_hunt" -> 0xFF593538;
             case "combat" -> 0xFF59412F;
             case "magic" -> 0xFF49345D;
-            case "travel" -> 0xFF38535A;
-            case "survival" -> 0xFF465640;
             case "legacy" -> 0xFF49435F;
             default -> 0xFF49464C;
         };
@@ -346,8 +464,6 @@ public final class QuestTreeScreen extends Screen {
             case "monster_hunt" -> 0xFF321C20;
             case "combat" -> 0xFF302015;
             case "magic" -> 0xFF281B3A;
-            case "travel" -> 0xFF1D3036;
-            case "survival" -> 0xFF283324;
             case "legacy" -> 0xFF28233A;
             default -> 0xFF2C292F;
         };
@@ -355,7 +471,7 @@ public final class QuestTreeScreen extends Screen {
 
     private int categoryMortar(String category) {
         return switch (category) {
-            case "exploration", "survival" -> 0xFF536E48;
+            case "exploration" -> 0xFF536E48;
             case "crafting" -> 0xFF755137;
             case "magic", "legacy" -> 0xFF665080;
             case "monster_hunt", "combat" -> 0xFF75474A;
@@ -366,7 +482,7 @@ public final class QuestTreeScreen extends Screen {
 
     private int categoryHighlight(String category) {
         return switch (category) {
-            case "exploration", "survival" -> 0xFF91B77A;
+            case "exploration" -> 0xFF91B77A;
             case "crafting" -> 0xFFD39A62;
             case "magic", "legacy" -> 0xFFB18AE0;
             case "monster_hunt", "combat" -> 0xFFD17C78;
@@ -397,7 +513,7 @@ public final class QuestTreeScreen extends Screen {
     private int categoryAccent(String category) {
         return switch (category) {
             case "magic" -> 0xFFB36BFF;
-            case "exploration", "travel", "survival" -> 0xFF83A875;
+            case "exploration" -> 0xFF63A85C;
             case "monster_hunt" -> 0xFFB46B63;
             case "combat" -> 0xFFBE8B62;
             case "crafting" -> 0xFFC4A36E;
@@ -411,7 +527,7 @@ public final class QuestTreeScreen extends Screen {
         int a = categoryAccent(category);
         int dark = 0xFF292B30;
         switch (category) {
-            case "exploration", "survival", "travel" -> {
+            case "exploration" -> {
                 g.fill(x + 4*scale, y, x + 7*scale, y + 3*scale, a);
                 g.fill(x + 2*scale, y + 3*scale, x + 9*scale, y + 7*scale, a);
                 g.fill(x + 4*scale, y + 7*scale, x + 7*scale, y + 10*scale, 0xFF52664A);
@@ -508,7 +624,9 @@ public final class QuestTreeScreen extends Screen {
             int y = sideY + 34 + i * 27;
             if (mouseX >= sideX + 5 && mouseX <= sideX + 137
                     && mouseY >= y - 4 && mouseY <= y + 19) {
+                previousCategory = selectedCategory;
                 selectedCategory = CATEGORY_IDS.get(i);
+                categoryChangedAt = System.currentTimeMillis();
                 scrollOffset = 0;
                 selectedQuestId = null;
                 return true;
