@@ -20,11 +20,14 @@ import java.util.Map;
  * this screen never decides quest completion or grants rewards locally.
  */
 public final class QuestTreeScreen extends Screen {
-    private static final int PANEL = 0xF02A211B;
-    private static final int PANEL_DARK = 0xF0191512;
-    private static final int GOLD = 0xFFE0BD78;
-    private static final int TEXT = 0xFFE8DDC7;
-    private static final int MUTED = 0xFFAA9B82;
+    private static final int PANEL = 0xF0242529;
+    private static final int PANEL_DARK = 0xF0101114;
+    private static final int STONE = 0xFF55565B;
+    private static final int STONE_LIGHT = 0xFF777980;
+    private static final int PURPLE = 0xFFB36BFF;
+    private static final int GOLD = 0xFFD0C3A8;
+    private static final int TEXT = 0xFFE5E1DA;
+    private static final int MUTED = 0xFFA5A2A0;
     private static final List<String> CATEGORY_IDS = List.of(
             "story", "monster_hunt", "combat", "magic", "exploration",
             "travel", "crafting", "survival", "legacy"
@@ -74,20 +77,20 @@ public final class QuestTreeScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, 0xD90C0A08);
-        graphics.fill(8, 8, width - 8, height - 8, PANEL);
-        graphics.fill(10, 10, width - 10, 13, 0xFF9B7745);
-        graphics.fill(10, height - 13, width - 10, height - 10, 0xFF9B7745);
+        graphics.fill(0, 0, width, height, 0xE8050608);
+        drawDungeonPanel(graphics, 8, 8, width - 16, height - 16, "story", false);
+        drawCobweb(graphics, 12, 12, 22);
 
         graphics.drawString(font, title, 22, 22, GOLD, false);
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
         String balance = snapshot == null ? "…" : Integer.toString(snapshot.ksury());
-        graphics.drawString(font, Component.literal("Ксуры: " + balance), width - 126, 22, GOLD, false);
+        drawKsuryIcon(graphics, width - 145, 19, 1);
+        graphics.drawString(font, Component.literal("Ксуры: " + balance), width - 126, 22, PURPLE, false);
 
         int sideX = 16;
         int sideY = 48;
         int sideW = 142;
-        graphics.fill(sideX, sideY, sideX + sideW, height - 22, PANEL_DARK);
+        drawDungeonPanel(graphics, sideX, sideY, sideW, height - 22 - sideY, "legacy", false);
         graphics.drawString(font, Component.translatable("screen.questbound.categories"),
                 sideX + 10, sideY + 10, GOLD, false);
 
@@ -95,10 +98,10 @@ public final class QuestTreeScreen extends Screen {
             String category = CATEGORY_IDS.get(i);
             int y = sideY + 34 + i * 27;
             boolean selected = category.equals(selectedCategory);
-            graphics.fill(sideX + 5, y - 4, sideX + sideW - 5, y + 19,
-                    selected ? 0xFF59432B : 0x00000000);
+            if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
+            drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
             graphics.drawString(font, Component.translatable(CATEGORY_KEYS.get(category)),
-                    sideX + 11, y + 2, selected ? GOLD : TEXT, false);
+                    sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT, false);
         }
 
         int centerX = 166;
@@ -106,8 +109,9 @@ public final class QuestTreeScreen extends Screen {
         int detailsW = 218;
         int detailsX = width - detailsW - 16;
         int centerW = Math.max(150, detailsX - centerX - 10);
-        graphics.fill(centerX, centerY, centerX + centerW, height - 22, PANEL_DARK);
-        graphics.fill(detailsX, centerY, width - 16, height - 22, PANEL_DARK);
+        drawDungeonPanel(graphics, centerX, centerY, centerW, height - 22 - centerY, selectedCategory, false);
+        drawDungeonPanel(graphics, detailsX, centerY, width - 16 - detailsX, height - 22 - centerY, selectedCategory, false);
+        drawCategoryEmblem(graphics, selectedCategory, centerX + 10, centerY + 8, 1);
         graphics.drawString(font, Component.translatable(CATEGORY_KEYS.get(selectedCategory)),
                 centerX + 12, centerY + 10, GOLD, false);
 
@@ -141,10 +145,10 @@ public final class QuestTreeScreen extends Screen {
                 int background = quest.completed() ? 0xFF28352A
                         : quest.active() ? 0xFF403322 : 0xFF292521;
                 if (selected) background = 0xFF59432B;
-                graphics.fill(cardX, y, cardX + cardW, y + cardH, background);
-                graphics.fill(cardX, y, cardX + 3, y + cardH,
-                        quest.completed() ? 0xFF78A66B : quest.active() ? GOLD : 0xFF665D50);
-                graphics.fill(lineX - 4, y + 9, lineX + 5, y + 18, GOLD);
+                drawDungeonPanel(graphics, cardX, y, cardW, cardH, selectedCategory, selected);
+                graphics.fill(cardX + 3, y + 9, cardX + 5, y + cardH - 9,
+                        quest.completed() ? 0xFF78A66B : quest.active() ? categoryAccent(selectedCategory) : 0xFF777980);
+                graphics.fill(lineX - 3, y + 10, lineX + 4, y + 17, categoryAccent(selectedCategory));
 
                 graphics.drawString(font, trim(quest.title(), cardW - 34),
                         cardX + 22, y + 8, quest.completed() ? 0xFF9BC58D : TEXT, false);
@@ -227,13 +231,139 @@ public final class QuestTreeScreen extends Screen {
             graphics.drawString(font, count, textX, cursorY, MUTED, false);
             int barW = panelWidth - 20;
             int filled = (int) (barW * (objective.progress() / (float) objective.count()));
-            graphics.fill(textX, cursorY + 11, textX + barW, cursorY + 15, 0xFF4A4033);
-            graphics.fill(textX, cursorY + 11, textX + filled, cursorY + 15, 0xFFC49A57);
+            graphics.fill(textX, cursorY + 11, textX + barW, cursorY + 15, 0xFF303136);
+            graphics.fill(textX, cursorY + 11, textX + filled, cursorY + 15, categoryAccent(selectedCategory));
             cursorY += 25;
         }
 
         String reward = Component.translatable("screen.questbound.reward", selected.reward()).getString();
-        graphics.drawString(font, reward, textX, height - 48, GOLD, false);
+        drawKsuryIcon(graphics, textX, height - 49, 1);
+        graphics.drawString(font, reward, textX + 14, height - 48, PURPLE, false);
+    }
+
+
+    /**
+     * Hand-drawn HD pixel-art dungeon panel: layered stone, uneven mortar,
+     * chipped highlights and stepped corners. Kept procedural so it scales
+     * cleanly at different GUI sizes without external texture dependencies.
+     */
+    private void drawDungeonPanel(GuiGraphics g, int x, int y, int w, int h,
+                                  String motif, boolean selected) {
+        if (w <= 4 || h <= 4) return;
+        int border = selected ? 0xFF85818C : 0xFF55575D;
+        int inner = selected ? 0xFF29272F : 0xFF17191D;
+        g.fill(x + 3, y, x + w - 3, y + h, border);
+        g.fill(x, y + 3, x + w, y + h - 3, border);
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, inner);
+        g.fill(x + 5, y + 5, x + w - 5, y + h - 5, 0xFF1D1F23);
+        int accent = categoryAccent(motif);
+        // Uneven pixel-brick courses and mortar seams.
+        for (int row = 0, yy = y + 9; yy < y + h - 8; row++, yy += 13) {
+            g.fill(x + 6, yy, x + w - 6, yy + 1, 0xFF292B30);
+            int offset = (row % 2) * 9;
+            for (int xx = x + 8 + offset; xx < x + w - 8; xx += 22) {
+                g.fill(xx, yy + 2, Math.min(xx + 1, x + w - 6), Math.min(yy + 10, y + h - 5), 0xFF292B30);
+                if (((xx / 22 + row * 3) % 4) == 0) {
+                    g.fill(xx + 3, yy + 4, xx + 7, yy + 5, 0xFF34363B);
+                    g.fill(xx + 4, yy + 5, xx + 6, yy + 6, 0xFF202226);
+                }
+            }
+        }
+        // Scattered chips and mineral flecks make the stone less uniform.
+        for (int i = 0; i < 10; i++) {
+            int px = x + 8 + Math.floorMod(i * 37 + motif.hashCode(), Math.max(1, w - 18));
+            int py = y + 8 + Math.floorMod(i * 19 + motif.length() * 7, Math.max(1, h - 18));
+            g.fill(px, py, px + 2, py + 1, i % 3 == 0 ? accent : 0xFF3B3D42);
+        }
+        // Pixel-stepped rounded corners and a worn upper rim.
+        g.fill(x + 5, y + 2, x + w - 5, y + 4, border);
+        g.fill(x + 2, y + 5, x + 4, y + h - 5, border);
+        g.fill(x + w - 4, y + 5, x + w - 2, y + h - 5, border);
+        g.fill(x + 5, y + h - 4, x + w - 5, y + h - 2, border);
+        g.fill(x + 7, y + 5, x + w - 7, y + 6, 0xFF96939A);
+        if (w > 90 && h > 70) {
+            drawCobweb(g, x + 5, y + 5, Math.min(17, w / 5));
+            if (motif.equals("exploration") || motif.equals("survival")) {
+                // Tiny moss pixels along the lower edge.
+                for (int i = 0; i < 7; i++) {
+                    int mx = x + 8 + i * Math.max(5, (w - 20) / 7);
+                    g.fill(mx, y + h - 9 - (i % 3), mx + 3, y + h - 7, 0xFF52664A);
+                }
+            }
+        }
+    }
+
+    private void drawCobweb(GuiGraphics g, int x, int y, int size) {
+        int c = 0xFF777A80;
+        for (int i = 0; i < size; i += 4) {
+            g.fill(x + i, y + 1, x + i + 1, y + size - i / 3, c);
+            g.fill(x + 1, y + i, x + size - i / 3, y + i + 1, c);
+        }
+        for (int i = 4; i < size; i += 5) {
+            g.fill(x + i, y + i / 2, x + i + 2, y + i / 2 + 1, 0xFF55585E);
+        }
+    }
+
+    private int categoryAccent(String category) {
+        return switch (category) {
+            case "magic" -> 0xFFB36BFF;
+            case "exploration", "travel", "survival" -> 0xFF83A875;
+            case "monster_hunt" -> 0xFFB46B63;
+            case "combat" -> 0xFFBE8B62;
+            case "crafting" -> 0xFFC4A36E;
+            case "legacy" -> 0xFF8C86B8;
+            default -> 0xFF9D9AA4;
+        };
+    }
+
+    /** Small pixel-art category emblems, intentionally not vanilla item icons. */
+    private void drawCategoryEmblem(GuiGraphics g, String category, int x, int y, int scale) {
+        int a = categoryAccent(category);
+        int dark = 0xFF292B30;
+        switch (category) {
+            case "exploration", "survival", "travel" -> {
+                g.fill(x + 4*scale, y, x + 7*scale, y + 3*scale, a);
+                g.fill(x + 2*scale, y + 3*scale, x + 9*scale, y + 7*scale, a);
+                g.fill(x + 4*scale, y + 7*scale, x + 7*scale, y + 10*scale, 0xFF52664A);
+                g.fill(x + 1*scale, y + 4*scale, x + 3*scale, y + 6*scale, 0xFF52664A);
+            }
+            case "crafting" -> {
+                g.fill(x + 2*scale, y + 2*scale, x + 10*scale, y + 5*scale, a);
+                g.fill(x + 5*scale, y + 4*scale, x + 7*scale, y + 10*scale, 0xFFB5B0A8);
+                g.fill(x + 3*scale, y + 9*scale, x + 10*scale, y + 11*scale, dark);
+            }
+            case "magic", "legacy" -> {
+                g.fill(x + 5*scale, y, x + 7*scale, y + 3*scale, a);
+                g.fill(x + 2*scale, y + 4*scale, x + 10*scale, y + 6*scale, a);
+                g.fill(x + 5*scale, y + 7*scale, x + 7*scale, y + 10*scale, a);
+                g.fill(x + 4*scale, y + 4*scale, x + 8*scale, y + 7*scale, 0xFF27212F);
+            }
+            case "monster_hunt" -> {
+                g.fill(x + 2*scale, y + 2*scale, x + 10*scale, y + 9*scale, a);
+                g.fill(x + 4*scale, y + 4*scale, x + 5*scale, y + 6*scale, 0xFF171719);
+                g.fill(x + 8*scale, y + 4*scale, x + 9*scale, y + 6*scale, 0xFF171719);
+                g.fill(x + 5*scale, y + 8*scale, x + 7*scale, y + 9*scale, 0xFF171719);
+            }
+            case "combat" -> {
+                g.fill(x + 5*scale, y, x + 7*scale, y + 11*scale, a);
+                g.fill(x + 1*scale, y + 4*scale, x + 11*scale, y + 6*scale, a);
+                g.fill(x + 3*scale, y + 2*scale, x + 5*scale, y + 4*scale, 0xFFB8B8BE);
+                g.fill(x + 7*scale, y + 7*scale, x + 9*scale, y + 9*scale, 0xFFB8B8BE);
+            }
+            default -> {
+                g.fill(x + 3*scale, y + 2*scale, x + 9*scale, y + 9*scale, a);
+                g.fill(x + 5*scale, y + 4*scale, x + 7*scale, y + 7*scale, dark);
+            }
+        }
+    }
+
+    private void drawKsuryIcon(GuiGraphics g, int x, int y, int scale) {
+        int p = PURPLE;
+        g.fill(x + 3*scale, y, x + 7*scale, y + 2*scale, 0xFFE3B8FF);
+        g.fill(x + 1*scale, y + 2*scale, x + 9*scale, y + 7*scale, p);
+        g.fill(x + 3*scale, y + 7*scale, x + 7*scale, y + 9*scale, 0xFF7541B2);
+        g.fill(x + 3*scale, y + 2*scale, x + 5*scale, y + 5*scale, 0xFFD9A7FF);
+        g.fill(x + 5*scale, y + 4*scale, x + 7*scale, y + 6*scale, 0xFF8B4CCB);
     }
 
     private QuestNetwork.QuestView findSelected(QuestNetwork.TreeSnapshot snapshot) {
