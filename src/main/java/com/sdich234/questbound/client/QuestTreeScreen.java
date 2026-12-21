@@ -151,6 +151,7 @@ public final class QuestTreeScreen extends Screen {
                         : quest.active() ? 0xFF403322 : 0xFF292521;
                 if (selected) background = 0xFF59432B;
                 drawDungeonPanel(graphics, cardX, y, cardW, cardH, selectedCategory, selected);
+                drawRarityFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
                 graphics.fill(cardX + 3, y + 9, cardX + 5, y + cardH - 9,
                         quest.completed() ? 0xFF78A66B : quest.active() ? categoryAccent(selectedCategory) : 0xFF777980);
                 graphics.fill(lineX - 3, y + 10, lineX + 4, y + 17, categoryAccent(selectedCategory));
@@ -171,6 +172,8 @@ public final class QuestTreeScreen extends Screen {
                 String progress = objectiveDone + "/" + quest.objectives().size();
                 graphics.drawString(font, progress, cardX + cardW - font.width(progress) - 8,
                         y + 25, GOLD, false);
+                String rarityLabel = Component.translatable("questbound.rarity." + quest.rarity()).getString();
+                graphics.drawString(font, rarityLabel, cardX + 22, y + 42, rarityColor(quest.rarity(), System.currentTimeMillis()), false);
             }
         }
 
@@ -195,7 +198,11 @@ public final class QuestTreeScreen extends Screen {
         int cursorY = y + 34;
         graphics.drawString(font, trim(selected.title(), panelWidth - 20),
                 textX, cursorY, TEXT, false);
-        cursorY += 20;
+        cursorY += 14;
+        String rarityLabel = Component.translatable("questbound.rarity." + selected.rarity()).getString();
+        graphics.drawString(font, rarityLabel, textX, cursorY,
+                rarityColor(selected.rarity(), System.currentTimeMillis()), false);
+        cursorY += 17;
 
         for (String line : wrap(selected.description(), panelWidth - 20)) {
             if (cursorY > height - 130) break;
@@ -246,6 +253,45 @@ public final class QuestTreeScreen extends Screen {
         graphics.drawString(font, reward, textX + 14, height - 48, PURPLE, false);
     }
 
+
+    private int rarityColor(String rarity, long time) {
+        return switch (rarity) {
+            case "uncommon" -> 0xFF63B96B;
+            case "rare" -> 0xFF5799E8;
+            case "epic" -> 0xFFB36BFF;
+            case "legendary" -> animatedBlend(0xFFFFB928, 0xFFFFFF55, time);
+            case "sacred" -> animatedBlend(0xFFE5E8EF, 0xFF858D9C, time);
+            default -> 0xFFB8B8B8;
+        };
+    }
+
+    private int animatedBlend(int first, int second, long time) {
+        double wave = (Math.sin(time / 420.0) + 1.0) * 0.5;
+        int r = (int) (((first >> 16) & 255) * (1 - wave) + ((second >> 16) & 255) * wave);
+        int g = (int) (((first >> 8) & 255) * (1 - wave) + ((second >> 8) & 255) * wave);
+        int b = (int) ((first & 255) * (1 - wave) + (second & 255) * wave);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private void drawRarityFrame(GuiGraphics g, int x, int y, int w, int h, String rarity) {
+        long now = System.currentTimeMillis();
+        int color = rarityColor(rarity, now);
+        int secondary = switch (rarity) {
+            case "legendary" -> 0xFFFFFF55;
+            case "sacred" -> 0xFF858D9C;
+            default -> color;
+        };
+        if (rarity.equals("common")) return;
+        g.fill(x + 2, y + 1, x + w - 2, y + 2, color);
+        g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, secondary);
+        g.fill(x + 1, y + 2, x + 2, y + h - 2, secondary);
+        g.fill(x + w - 2, y + 2, x + w - 2 + 1, y + h - 2, color);
+        if (rarity.equals("legendary") || rarity.equals("sacred")) {
+            int glow = (int) ((Math.sin(now / 260.0) + 1.0) * 34) + 28;
+            int shimmer = (glow << 24) | (color & 0x00FFFFFF);
+            g.fill(x + 4, y + 3, x + w - 4, y + 4, shimmer);
+        }
+    }
 
     /**
      * Clean dark-fantasy panels. The old faux-brick texture is intentionally
