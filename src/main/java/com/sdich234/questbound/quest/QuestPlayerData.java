@@ -157,6 +157,23 @@ public final class QuestPlayerData {
     }
 
     /**
+     * Atomically spends personal currency if the player has enough.
+     * Returns false without changing the balance when the amount is invalid or unaffordable.
+     */
+    public static boolean trySpendKsury(ServerPlayer player, int amount) {
+        if (amount < 0) {
+            return false;
+        }
+        CompoundTag data = root(player);
+        int balance = data.getInt(KSURY_KEY);
+        if (balance < amount) {
+            return false;
+        }
+        data.putInt(KSURY_KEY, balance - amount);
+        return true;
+    }
+
+    /**
      * Copies only Questbound's own persistent data when Forge creates a replacement player.
      */
     public static void copyOnDeath(Player original, Player replacement) {
