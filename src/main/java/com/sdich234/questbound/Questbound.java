@@ -1,6 +1,7 @@
 package com.sdich234.questbound;
 
 import com.mojang.logging.LogUtils;
+import com.sdich234.questbound.network.QuestNetwork;
 import com.sdich234.questbound.quest.QuestReloadListener;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
@@ -25,6 +26,7 @@ public final class Questbound {
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(QuestNetwork::register);
         LOGGER.info("Questbound common setup complete.");
     }
 

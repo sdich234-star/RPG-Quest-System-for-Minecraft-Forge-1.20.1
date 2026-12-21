@@ -8,7 +8,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Handles client-only input without loading client classes on a dedicated server.
+ * Opens the tree from the configurable key mapping while in the game.
+ * Closing while the screen is open is handled by QuestTreeScreen.keyPressed.
  */
 @Mod.EventBusSubscriber(modid = Questbound.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class QuestClientEvents {
@@ -17,15 +18,11 @@ public final class QuestClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
-        }
+        if (event.phase != TickEvent.Phase.END) return;
 
         Minecraft minecraft = Minecraft.getInstance();
         while (QuestKeyMappings.OPEN_QUEST_TREE.consumeClick()) {
-            if (minecraft.screen instanceof QuestTreeScreen) {
-                minecraft.setScreen(null);
-            } else if (minecraft.player != null) {
+            if (minecraft.screen == null && minecraft.player != null) {
                 minecraft.setScreen(new QuestTreeScreen());
             }
         }
