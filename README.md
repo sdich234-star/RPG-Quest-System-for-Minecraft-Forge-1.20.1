@@ -4,7 +4,7 @@ RPG quest system for Minecraft Forge 1.20.1.
 
 ## Project status
 
-**Milestone 0.2.0 — server-side quest engine foundation.**
+**Milestone 0.4.0 — initial interactive quest-tree interface.**
 
 Implemented:
 - Forge 1.20.1 mod bootstrap and Java 17 build;
@@ -14,12 +14,15 @@ Implemented:
 - automatic activation of visible quests when prerequisites are met;
 - server-side progress events for entity kills, item pickup, and crafting;
 - one-time quest completion and currency rewards;
+- configurable quest-tree keybind (default J), reassignable in Minecraft Controls;
+- client screen with nine quest categories, selectable quest nodes, objective progress bars, rewards, and Ksury balance;
+- server-to-client quest snapshot packet; the server remains authoritative for quest progress and rewards;
 - progress and currency inspection commands:
   - `/questbound balance`
   - `/questbound progress`
 - GitHub Actions build workflow.
 
-Not implemented yet: quest-tree GUI, HUD, networking for a custom client interface, parties and shared challenges, Guardian NPC and shop, offline group rewards, and optional integrations with other mods. These remain planned milestones.
+The current bundled datapack contains the initial "Первые шаги" story quest. The interface automatically displays additional quest definitions added through datapacks. The full authored campaign, branching content, HUD, parties, Guardian NPC and shop, offline group rewards, and optional integrations with other mods remain planned.
 
 ## Build
 
