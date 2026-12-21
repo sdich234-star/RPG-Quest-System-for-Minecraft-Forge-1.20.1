@@ -13,7 +13,9 @@ import java.util.List;
  */
 public final class ShopCatalog {
     public static final int STOCK_SIZE = 6;
-    public static final int REFRESH_TICKS = 20 * 60 * 60;
+    public static final int REFRESH_TICKS = 20 * 60 * 30;
+    public static final int MANUAL_REFRESH_RESET_TICKS = 20 * 60 * 60 * 2;
+    public static final int MANUAL_REFRESH_PRICE_STEP = 70;
 
     // Prices are scaled to quest rewards: common 10-30, uncommon 35-60,
     // rare 70-100, epic 120-160, legendary 200-250 Ksury.
