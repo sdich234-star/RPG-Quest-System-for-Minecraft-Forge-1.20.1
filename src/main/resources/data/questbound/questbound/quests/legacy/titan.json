@@ -1,0 +1,18 @@
+{
+  "title": "Титан",
+  "description": "Одолей Игниса — древнего воина, чьё пламя не знает пощады. Победа над ним станет знаком твоего величия.",
+  "category": "legacy",
+  "rarity": "sacred",
+  "hidden": false,
+  "reward": {
+    "ksury": 150
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "cataclysm:ignis",
+      "count": 1
+    }
+  ]
+}
