@@ -1,5 +1,10 @@
 {
   "itemGroup.questbound": "Questbound",
   "questbound.currency": "Ксуры",
-  "questbound.screen.title": "Questbound — Древо заданий"
+  "questbound.screen.title": "Questbound — Древо заданий",
+  "key.categories.questbound": "Questbound",
+  "key.questbound.open_quest_tree": "Открыть древо квестов",
+  "screen.questbound.quest_tree": "Древо квестов",
+  "screen.questbound.coming_soon": "Интерактивное древо квестов появится в следующем этапе разработки.",
+  "screen.questbound.close_hint": "Нажми Esc, чтобы закрыть"
 }
