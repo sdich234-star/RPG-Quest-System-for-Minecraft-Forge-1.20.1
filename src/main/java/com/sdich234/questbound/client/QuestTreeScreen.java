@@ -53,6 +53,7 @@ public final class QuestTreeScreen extends Screen {
 
     @Override
     protected void init() {
+        latestSnapshot = null;
         QuestNetwork.requestTree();
     }
 
