@@ -1,5 +1,10 @@
 {
   "itemGroup.questbound": "Questbound",
   "questbound.currency": "Ksury",
-  "questbound.screen.title": "Questbound — Quest Tree"
+  "questbound.screen.title": "Questbound — Quest Tree",
+  "key.categories.questbound": "Questbound",
+  "key.questbound.open_quest_tree": "Open Quest Tree",
+  "screen.questbound.quest_tree": "Quest Tree",
+  "screen.questbound.coming_soon": "The interactive quest tree will arrive in the next development milestone.",
+  "screen.questbound.close_hint": "Press Esc to close"
 }
