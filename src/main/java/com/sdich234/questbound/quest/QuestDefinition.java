@@ -10,6 +10,7 @@ public final class QuestDefinition {
     private final String title;
     private final String description;
     private final String category;
+    private final String rarity;
     private final boolean hidden;
     private final int ksuryReward;
     private final List<ResourceLocation> prerequisites;
@@ -20,6 +21,7 @@ public final class QuestDefinition {
             String title,
             String description,
             String category,
+            String rarity,
             boolean hidden,
             int ksuryReward,
             List<ResourceLocation> prerequisites,
@@ -29,6 +31,7 @@ public final class QuestDefinition {
         this.title = Objects.requireNonNull(title, "title");
         this.description = Objects.requireNonNull(description, "description");
         this.category = Objects.requireNonNull(category, "category");
+        this.rarity = Objects.requireNonNull(rarity, "rarity");
         this.hidden = hidden;
         this.ksuryReward = ksuryReward;
         this.prerequisites = List.copyOf(prerequisites);
@@ -39,6 +42,7 @@ public final class QuestDefinition {
     public String title() { return title; }
     public String description() { return description; }
     public String category() { return category; }
+    public String rarity() { return rarity; }
     public boolean hidden() { return hidden; }
     public int ksuryReward() { return ksuryReward; }
     public List<ResourceLocation> prerequisites() { return prerequisites; }
