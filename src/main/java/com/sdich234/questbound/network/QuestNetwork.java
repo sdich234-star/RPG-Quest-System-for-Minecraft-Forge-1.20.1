@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * Server-authoritative quest tree synchronization.
  */
 public final class QuestNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Questbound.id("main"),
             () -> PROTOCOL,
