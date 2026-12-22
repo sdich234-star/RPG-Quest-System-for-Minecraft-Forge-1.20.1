@@ -11,7 +11,7 @@ RARITIES = {"common", "uncommon", "rare", "epic", "legendary", "mythical", "sacr
 OBJECTIVE_TYPES = {
     "minecraft:kill_entity", "minecraft:collect_item", "minecraft:craft_item",
     "questbound:travel_distance", "questbound:spell_max_level",
-    "questbound:structure_discovered",
+    "questbound:structure_discovered", "questbound:craft_armor_set",
 }
 RESOURCE_ID = re.compile(r"^[a-z0-9_.-]+:[a-z0-9/._-]+$")
 errors = []
