@@ -69,6 +69,13 @@ public final class ShopScreen extends Screen {
                     && mouseY >= y && mouseY <= y + cardH;
             ShopNetwork.ShopItem item = items.get(i);
             drawPanel(g, x, y, cardW, cardH, hovered ? 0xFFC9A5E8 : 0xFF5C5365);
+            if (hovered) {
+                int glow = 0xFFE6C8FF;
+                g.fill(x - 1, y - 1, x + cardW + 1, y + 1, glow);
+                g.fill(x - 1, y + cardH - 1, x + cardW + 1, y + cardH + 1, glow);
+                g.fill(x - 1, y, x + 1, y + cardH, glow);
+                g.fill(x + cardW - 1, y, x + cardW + 1, y + cardH, glow);
+            }
 
             ResourceLocation id = ResourceLocation.tryParse(item.id());
             ItemStack stack = id == null ? ItemStack.EMPTY
@@ -99,11 +106,15 @@ public final class ShopScreen extends Screen {
             g.pose().popPose();
             g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 91, 0xFFE4C8FF);
 
-            int buttonY = y + cardH - 27;
+            int buyY = y + cardH - 42;
             int buttonColor = data.balance() >= item.price() ? 0xFF514067 : 0xFF35343A;
-            g.fill(x + 8, buttonY, x + cardW - 8, buttonY + 19, hovered ? 0xFF70538E : buttonColor);
+            g.fill(x + 8, buyY, x + cardW - 8, buyY + 18, hovered ? 0xFF70538E : buttonColor);
             g.drawCenteredString(font, data.balance() >= item.price() ? "Купить" : "Недостаточно",
-                    x + cardW / 2, buttonY + 5, data.balance() >= item.price() ? 0xFFFFFFFF : 0xFFAAA4AA);
+                    x + cardW / 2, buyY + 5, data.balance() >= item.price() ? 0xFFFFFFFF : 0xFFAAA4AA);
+            int pinY = y + cardH - 21;
+            g.fill(x + 8, pinY, x + cardW - 8, pinY + 16, item.pinned() ? 0xFF80602E : 0xFF37323E);
+            g.drawCenteredString(font, item.pinned() ? "Закреплён" : "Закрепить",
+                    x + cardW / 2, pinY + 4, item.pinned() ? 0xFFFFE6A3 : 0xFFD8CFE0);
         }
 
         int elapsedClientTicks = (int) Math.max(0, (System.currentTimeMillis() - snapshotReceivedAt) / 50L);
@@ -197,11 +208,17 @@ public final class ShopScreen extends Screen {
             int row = i / 3;
             int x = startX + col * (cardW + gap);
             int y = startY + row * (cardH + 8);
-            int buttonY = y + cardH - 27;
+            int buyY = y + cardH - 42;
+            int pinY = y + cardH - 21;
             if (mouseX >= x + 8 && mouseX <= x + cardW - 8
-                    && mouseY >= buttonY && mouseY <= buttonY + 19) {
+                    && mouseY >= buyY && mouseY <= buyY + 18) {
                 pendingSlot = i;
                 ShopNetwork.purchase(i);
+                return true;
+            }
+            if (mouseX >= x + 8 && mouseX <= x + cardW - 8
+                    && mouseY >= pinY && mouseY <= pinY + 16) {
+                ShopNetwork.togglePin(i);
                 return true;
             }
         }
