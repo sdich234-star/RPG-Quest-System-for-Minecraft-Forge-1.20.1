@@ -1,0 +1,20 @@
+{
+  "title": "Пески древнего владыки",
+  "description": "Победи Древнего останка и докажи, что достоин наследия старых царств.",
+  "category": "legacy",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 400
+  },
+  "prerequisites": [
+    "questbound:legacy/ender_guardian"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "cataclysm:ancient_remnant",
+      "count": 1
+    }
+  ]
+}
