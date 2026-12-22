@@ -1,6 +1,6 @@
 {
   "title": "Наследие древних боссов",
-  "description": "Создай полный комплект Bone Reptile, Cursium или Ignitium из Cataclysm. Для Bone Reptile достаточно шлема и нагрудника; для двух остальных наборов нужны все четыре части.",
+  "description": "Создай комплект Bone Reptile из Cataclysm: шлем и нагрудник. Комплекты Cursium и Ignitium для этого задания больше не учитываются.",
   "category": "crafting",
   "rarity": "legendary",
   "hidden": false,
@@ -11,7 +11,7 @@
   "objectives": [
     {
       "type": "questbound:craft_armor_set",
-      "target": "cataclysm:any_armor_set",
+      "target": "cataclysm:bone_reptile_armor_set",
       "count": 1
     }
   ]
