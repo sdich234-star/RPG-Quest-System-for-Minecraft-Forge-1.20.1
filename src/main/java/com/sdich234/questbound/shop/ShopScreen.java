@@ -269,7 +269,7 @@ public final class ShopScreen extends Screen {
             int x = startX + col * (cardW + gap), y = startY + row * (cardH + 8);
             ShopNetwork.ShopItem item = items.get(i);
             int pinX = x + 7, pinY = y + 7;
-            if (mouseX >= pinX - 2 && mouseX <= pinX + 16 && mouseY >= pinY - 2 && mouseY <= pinY + 16) {
+            if (mouseX >= pinX - 3 && mouseX <= pinX + 20 && mouseY >= pinY - 3 && mouseY <= pinY + 20) {
                 ShopNetwork.togglePin(i);
                 return true;
             }
