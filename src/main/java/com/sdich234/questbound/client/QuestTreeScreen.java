@@ -1,6 +1,7 @@
 package com.sdich234.questbound.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.sdich234.questbound.network.QuestNetwork;
 import com.sdich234.questbound.shop.ShopScreen;
 import net.minecraft.client.Minecraft;
@@ -388,27 +389,56 @@ public final class QuestTreeScreen extends Screen {
         }
     }
 
-    /** Draws a category-specific, hand-built 2D pixel-art landscape. */
+    private static final ResourceLocation BACKGROUND_MAGIC =
+            new ResourceLocation("questbound", "textures/gui/backgrounds/magic.png");
+    private static final ResourceLocation BACKGROUND_EXPLORATION =
+            new ResourceLocation("questbound", "textures/gui/backgrounds/adventure.png");
+    private static final ResourceLocation BACKGROUND_CRAFTING =
+            new ResourceLocation("questbound", "textures/gui/backgrounds/remeslo.png");
+    private static final ResourceLocation BACKGROUND_LEGACY =
+            new ResourceLocation("questbound", "textures/gui/backgrounds/fallen.png");
+
+    /** Draws the uploaded category artwork, with the old scene as a safe fallback. */
     private void drawCategoryScene(GuiGraphics g, String category, int alpha) {
+        ResourceLocation background = switch (category) {
+            case "magic" -> BACKGROUND_MAGIC;
+            case "exploration" -> BACKGROUND_EXPLORATION;
+            case "crafting" -> BACKGROUND_CRAFTING;
+            case "legacy" -> BACKGROUND_LEGACY;
+            default -> null;
+        };
+
+        if (background == null) {
+            drawProceduralCategoryScene(g, category, alpha);
+            return;
+        }
+
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.max(0, Math.min(255, alpha)) / 255.0F);
+        try {
+            // Uploaded artwork is 1280x720; scale to the current GUI viewport.
+            g.blit(background, 0, 0, 0, 0, width, height, 1280, 720);
+        } finally {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+
+        // A restrained dark veil preserves contrast for quest cards and labels.
+        g.fill(0, 0, width, height, withAlpha(0xFF080A10, alpha * 82 / 255));
+        g.fill(0, 0, width, 18, withAlpha(0xFF080A10, alpha / 3));
+        g.fill(0, height - 24, width, height, withAlpha(0xFF080A10, alpha / 2));
+    }
+
+    private void drawProceduralCategoryScene(GuiGraphics g, String category, int alpha) {
         int sky = sceneColor(category, 0);
         int far = sceneColor(category, 1);
         int mid = sceneColor(category, 2);
         int ground = sceneColor(category, 3);
         g.fill(0, 0, width, height, withAlpha(sky, alpha));
-        // Pixelated dusk bands and distant silhouettes establish depth.
         g.fill(0, height / 3, width, height * 2 / 3, withAlpha(far, alpha));
         g.fill(0, height * 2 / 3, width, height, withAlpha(ground, alpha));
         switch (category) {
-            case "story" -> drawStoryScene(g, alpha, far, mid, ground);
             case "monster_hunt" -> drawHuntScene(g, alpha, far, mid, ground);
-            case "combat" -> drawCombatScene(g, alpha, far, mid, ground);
-            case "magic" -> drawMagicScene(g, alpha, far, mid, ground);
-            case "exploration" -> drawExplorationScene(g, alpha, far, mid, ground);
-            case "crafting" -> drawCraftingScene(g, alpha, far, mid, ground);
-            case "legacy" -> drawLegacyScene(g, alpha, far, mid, ground);
-            default -> drawStoryScene(g, alpha, far, mid, ground);
+            default -> drawHuntScene(g, alpha, far, mid, ground);
         }
-        // A subtle vignette keeps the central quest content readable.
         g.fill(0, 0, width, 18, withAlpha(0xFF080A10, alpha / 3));
         g.fill(0, height - 24, width, height, withAlpha(0xFF080A10, alpha / 2));
     }
