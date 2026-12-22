@@ -1,6 +1,6 @@
 {
   "title": "Доспехи мастера",
-  "description": "Самостоятельно создай полный комплект брони из Dungeons and Combat. Все четыре части должны принадлежать одному комплекту.",
+  "description": "Создай полный комплект незеритовой брони из Dungeons and Combat: шлем, нагрудник, поножи и ботинки. Ванильная незеритовая броня не засчитывается.",
   "category": "crafting",
   "rarity": "epic",
   "hidden": false,
@@ -11,7 +11,7 @@
   "objectives": [
     {
       "type": "questbound:craft_armor_set",
-      "target": "dungeons_and_combat:any_armor_set",
+      "target": "dungeons_and_combat:netherite_armor_set",
       "count": 1
     }
   ]
