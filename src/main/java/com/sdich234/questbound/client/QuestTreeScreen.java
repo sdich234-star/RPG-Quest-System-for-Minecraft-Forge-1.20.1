@@ -197,7 +197,7 @@ public final class QuestTreeScreen extends Screen {
                 graphics.fill(cardX + 2, y + 2, cardX + cardW - 2, y + cardH - 2,
                         selected ? 0xFF3B3027 : 0xFF211F20);
                 drawCategoryFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
-                if (quest.completed()) graphics.fill(cardX + 3, y + 3, cardX + cardW - 3, y + cardH - 3, 0x99000000);
+                if (quest.completed()) graphics.fill(cardX, y, cardX + cardW, y + cardH, 0x66000000);
                 if (!quest.active() && !quest.completed()) {
                     drawLockedCardOverlay(graphics, cardX, y, cardW, cardH);
                 }
