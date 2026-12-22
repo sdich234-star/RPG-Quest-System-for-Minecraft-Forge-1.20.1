@@ -2,12 +2,15 @@ package com.sdich234.questbound.quest;
 
 import com.sdich234.questbound.Questbound;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -64,9 +67,24 @@ public final class QuestEvents {
 
         // Iron's Spells stores spell levels in the ISB_Spells item tag.
         // Check at one-second intervals and use reflection so the mod remains optional.
-        if (player.tickCount % 20 == 0 && hasMaxLevelSpell(player)) {
-            QuestEngine.onSpellMastered(player);
+        if (player.tickCount % 20 == 0) {
+            if (hasMaxLevelSpell(player)) QuestEngine.onSpellMastered(player);
+            if (isInsideWizardTower(player)) QuestEngine.onWizardTowerDiscovered(player);
         }
+    }
+
+    private static boolean isInsideWizardTower(ServerPlayer player) {
+        var structures = player.serverLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        String[] towerIds = {"irons_spellbooks:mountain_tower", "irons_spellbooks:pyromancer_tower"};
+        for (String idText : towerIds) {
+            ResourceLocation id = ResourceLocation.tryParse(idText);
+            Structure structure = id == null ? null : structures.get(id);
+            if (structure == null) continue;
+            StructureStart start = player.serverLevel().structureManager()
+                    .getStructureWithPieceAt(player.blockPosition(), structure);
+            if (start != null && start.isValid()) return true;
+        }
+        return false;
     }
 
     private static boolean hasMaxLevelSpell(ServerPlayer player) {

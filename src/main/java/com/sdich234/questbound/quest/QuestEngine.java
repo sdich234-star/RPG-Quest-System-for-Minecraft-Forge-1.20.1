@@ -74,6 +74,11 @@ public final class QuestEngine {
         advance(player, "questbound:spell_max_level", new ResourceLocation("irons_spellbooks", "spell"), 1);
     }
 
+    public static void onWizardTowerDiscovered(ServerPlayer player) {
+        advance(player, "questbound:structure_discovered",
+                new ResourceLocation("irons_spellbooks", "wizard_tower"), 1);
+    }
+
     private static void advance(ServerPlayer player, String eventType, ResourceLocation target, int amount) {
         if (target == null || amount <= 0) {
             return;
