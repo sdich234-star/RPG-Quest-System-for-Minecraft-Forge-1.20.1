@@ -1,0 +1,33 @@
+{
+  "title": "Алмазная кузня",
+  "description": "Создай полный комплект алмазной брони: шлем, нагрудник, поножи и ботинки.",
+  "category": "crafting",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_helmet",
+      "count": 1
+    },
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_chestplate",
+      "count": 1
+    },
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_leggings",
+      "count": 1
+    },
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_boots",
+      "count": 1
+    }
+  ]
+}
