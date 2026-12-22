@@ -1,0 +1,18 @@
+{
+  "title": "Визеритовая мощь",
+  "description": "Создай визеритовый гранатомёт из Cataclysm.",
+  "category": "crafting",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "cataclysm:wither_assault_shoulder_weapon",
+      "count": 1
+    }
+  ]
+}
