@@ -2,12 +2,14 @@ package com.sdich234.questbound.quest;
 
 import com.sdich234.questbound.Questbound;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -18,6 +20,45 @@ import net.minecraftforge.registries.ForgeRegistries;
 @Mod.EventBusSubscriber(modid = Questbound.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QuestEvents {
     private QuestEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !event.side.isServer()
+                || !(event.player instanceof ServerPlayer player)) return;
+
+        CompoundTag persistent = player.getPersistentData();
+        if (!persistent.contains("questbound", CompoundTag.TAG_COMPOUND)) {
+            persistent.put("questbound", new CompoundTag());
+        }
+        CompoundTag data = persistent.getCompound("questbound");
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
+
+        if (!data.getBoolean("travel_initialized")) {
+            data.putBoolean("travel_initialized", true);
+            data.putDouble("travel_x", x);
+            data.putDouble("travel_y", y);
+            data.putDouble("travel_z", z);
+            return;
+        }
+
+        double dx = x - data.getDouble("travel_x");
+        double dy = y - data.getDouble("travel_y");
+        double dz = z - data.getDouble("travel_z");
+        data.putDouble("travel_x", x);
+        data.putDouble("travel_y", y);
+        data.putDouble("travel_z", z);
+
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        // Ignore teleports and dimension transitions rather than granting free travel progress.
+        if (distance <= 8.0 && distance > 0.001) {
+            double accumulated = data.getDouble("travel_fraction") + distance;
+            int wholeBlocks = (int) accumulated;
+            data.putDouble("travel_fraction", accumulated - wholeBlocks);
+            if (wholeBlocks > 0) QuestEngine.onTravelDistance(player, wholeBlocks);
+        }
     }
 
     @SubscribeEvent
