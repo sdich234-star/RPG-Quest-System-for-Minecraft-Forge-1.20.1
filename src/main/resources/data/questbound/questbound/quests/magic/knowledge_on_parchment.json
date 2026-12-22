@@ -12,7 +12,7 @@
   ],
   "objectives": [
     {
-      "type": "minecraft:collect_item",
+      "type": "minecraft:craft_item",
       "target": "irons_spellbooks:scroll",
       "count": 1
     }
