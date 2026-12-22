@@ -1,0 +1,18 @@
+{
+  "title": "Доспехи мастера",
+  "description": "Самостоятельно создай полный комплект брони из Dungeons and Combat. Все четыре части должны принадлежать одному комплекту.",
+  "category": "crafting",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:craft_armor_set",
+      "target": "dungeons_and_combat:any_armor_set",
+      "count": 1
+    }
+  ]
+}
