@@ -8,7 +8,7 @@
     "ksury": 85
   },
   "prerequisites": [
-    "questbound:magic/knowledge_on_parchment"
+    "questbound:magic/tower_of_forgotten_knowledge"
   ],
   "objectives": [
     {
