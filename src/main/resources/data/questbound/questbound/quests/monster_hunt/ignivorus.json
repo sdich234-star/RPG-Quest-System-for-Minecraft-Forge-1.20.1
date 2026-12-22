@@ -1,0 +1,18 @@
+{
+  "title": "Пожиратель пламени",
+  "description": "Там, где земля плавится от жара, властвует огненный дракон. Его пламя превращает поле боя в выжженную пустошь. Найди Игнивора и переживи его огненный гнев.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 250
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "saintsdragons:ignivorus",
+      "count": 1
+    }
+  ]
+}

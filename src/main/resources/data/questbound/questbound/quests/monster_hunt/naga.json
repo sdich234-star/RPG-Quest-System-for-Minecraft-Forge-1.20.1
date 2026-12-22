@@ -1,0 +1,18 @@
+{
+  "title": "Токсичный",
+  "description": "Не всякая опасность скрывается в темноте. Некоторые твари оставляют после себя лишь яд и смерть. Найди Нагу и положи конец её существованию.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 160
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:naga",
+      "count": 1
+    }
+  ]
+}

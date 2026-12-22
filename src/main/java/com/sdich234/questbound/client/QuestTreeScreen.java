@@ -89,17 +89,18 @@ public final class QuestTreeScreen extends Screen {
             case "rare" -> 2;
             case "epic" -> 3;
             case "legendary" -> 4;
-            case "sacred" -> 5;
-            default -> 6;
+            case "mythical" -> 5;
+            case "sacred" -> 6;
+            default -> 7;
         };
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        drawCategoryScene(graphics, previousCategory, 255);
         long elapsed = System.currentTimeMillis() - categoryChangedAt;
-        int sceneAlpha = (int) Math.min(255, elapsed * 255L / 420L);
-        if (sceneAlpha > 0) drawCategoryScene(graphics, selectedCategory, sceneAlpha);
+        int transition = (int) Math.min(255, elapsed * 255L / 420L);
+        drawCategoryScene(graphics, selectedCategory, 255);
+        if (transition < 255) drawCategoryScene(graphics, previousCategory, 255 - transition);
 
         graphics.drawString(font, title, 22, 22, GOLD, false);
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
@@ -179,15 +180,16 @@ public final class QuestTreeScreen extends Screen {
                         : quest.active() ? 0xFF403322 : 0xFF292521;
                 if (selected) background = 0xFF59432B;
                 drawDungeonPanel(graphics, cardX, y, cardW, cardH, selectedCategory, selected);
-                drawCategoryFrame(graphics, cardX, y, cardW, cardH, selectedCategory);
+                drawCategoryFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
                 if (!quest.active() && !quest.completed()) {
                     drawLockedCardOverlay(graphics, cardX, y, cardW, cardH);
                 }
                 graphics.fill(cardX + 3, y + 9, cardX + 5, y + cardH - 9,
                         categoryAccent(selectedCategory));
 
-                graphics.drawString(font, trim(quest.title(), cardW - 34),
-                        cardX + 22, y + 8, quest.completed() ? 0xFF9BC58D : TEXT, false);
+                drawOutlinedText(graphics, Component.literal(trim(quest.title(), cardW - 42)),
+                        cardX + 22, y + 8, quest.completed() ? 0xFF9BC58D : TEXT,
+                        0xFF151219, 1.04F);
                 String state = quest.completed()
                         ? Component.translatable("screen.questbound.completed").getString()
                         : quest.active()
@@ -291,48 +293,18 @@ public final class QuestTreeScreen extends Screen {
      * short chain runs. The rarity/category frame is deliberately left untouched.
      */
     private void drawLockedCardOverlay(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xB9000000);
-
-        int cx = x + w / 2;
-        int cy = y + h / 2;
-        int chainDark = 0xFF17191E;
-        int chainMetal = 0xFF9BA1AA;
-        int chainLight = 0xFFD8DCE1;
-
-        // Four chain runs radiating from the lock to the card edges.
-        for (int px = x + 7; px < cx - 11; px += 7) {
-            g.fill(px, cy - 2, px + 5, cy + 2, chainDark);
-            g.fill(px + 1, cy - 1, px + 4, cy + 1, chainMetal);
-            g.fill(px + 1, cy - 1, px + 3, cy, chainLight);
-        }
-        for (int px = cx + 11; px < x + w - 7; px += 7) {
-            g.fill(px, cy - 2, px + 5, cy + 2, chainDark);
-            g.fill(px + 1, cy - 1, px + 4, cy + 1, chainMetal);
-            g.fill(px + 1, cy - 1, px + 3, cy, chainLight);
-        }
-        for (int py = y + 6; py < cy - 12; py += 6) {
-            g.fill(cx - 2, py, cx + 2, py + 4, chainDark);
-            g.fill(cx - 1, py + 1, cx + 1, py + 3, chainMetal);
-            g.fill(cx - 1, py + 1, cx, py + 2, chainLight);
-        }
-        for (int py = cy + 12; py < y + h - 6; py += 6) {
-            g.fill(cx - 2, py, cx + 2, py + 4, chainDark);
-            g.fill(cx - 1, py + 1, cx + 1, py + 3, chainMetal);
-            g.fill(cx - 1, py + 1, cx, py + 2, chainLight);
-        }
-
-        // Shackle, bevelled lock body, keyhole and metal highlights.
-        g.fill(cx - 7, cy - 12, cx + 7, cy - 2, 0xFF101216);
-        g.fill(cx - 5, cy - 11, cx - 3, cy - 3, 0xFFC5CBD2);
-        g.fill(cx + 3, cy - 11, cx + 5, cy - 3, 0xFF555D68);
-        g.fill(cx - 4, cy - 10, cx + 4, cy - 4, 0xFF737D89);
-        g.fill(cx - 9, cy - 3, cx + 9, cy + 10, 0xFF111318);
-        g.fill(cx - 7, cy - 2, cx + 7, cy + 8, 0xFF69727D);
-        g.fill(cx - 6, cy - 2, cx + 5, cy, 0xFFD9DEE5);
-        g.fill(cx + 5, cy, cx + 7, cy + 7, 0xFF343A43);
-        g.fill(cx - 1, cy + 1, cx + 2, cy + 5, 0xFF171A20);
-        g.fill(cx - 2, cy + 2, cx + 3, cy + 4, 0xFF171A20);
-        g.fill(cx - 1, cy + 6, cx + 2, cy + 7, 0xFF252A31);
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xD8000000);
+        int cx=x+w/2, cy=y+h/2;
+        int shadow=0xFF07090D, dark=0xFF202630, metal=0xFF46515F, edge=0xFF778493, glint=0xFFADB8C5;
+        for(int px=x+7,n=0;px<cx-13;px+=8,n++){int yy=cy-2+(n%2);g.fill(px,yy-2,px+7,yy+3,shadow);g.fill(px+1,yy-1,px+6,yy+2,metal);g.fill(px+1,yy-1,px+5,yy,edge);g.fill(px+2,yy-1,px+4,yy,glint);g.fill(px+2,yy+1,px+5,yy+2,dark);}
+        for(int px=cx+13,n=0;px<x+w-8;px+=8,n++){int yy=cy-2+(n%2);g.fill(px,yy-2,px+7,yy+3,shadow);g.fill(px+1,yy-1,px+6,yy+2,metal);g.fill(px+1,yy-1,px+5,yy,edge);g.fill(px+2,yy-1,px+4,yy,glint);g.fill(px+2,yy+1,px+5,yy+2,dark);}
+        for(int py=y+6,n=0;py<cy-14;py+=7,n++){int xx=cx-2+(n%2);g.fill(xx-2,py,xx+3,py+6,shadow);g.fill(xx-1,py+1,xx+2,py+5,metal);g.fill(xx-1,py+1,xx,py+4,edge);g.fill(xx-1,py+1,xx,py+3,glint);g.fill(xx+1,py+2,xx+2,py+5,dark);}
+        for(int py=cy+14,n=0;py<y+h-6;py+=7,n++){int xx=cx-2+(n%2);g.fill(xx-2,py,xx+3,py+6,shadow);g.fill(xx-1,py+1,xx+2,py+5,metal);g.fill(xx-1,py+1,xx,py+4,edge);g.fill(xx-1,py+1,xx,py+3,glint);g.fill(xx+1,py+2,xx+2,py+5,dark);}
+        g.fill(cx-12,cy-13,cx+13,cy+13,0x99000000);
+        g.fill(cx-8,cy-14,cx+8,cy+1,shadow);g.fill(cx-6,cy-13,cx-4,cy-3,0xFF9AA5B2);g.fill(cx+4,cy-13,cx+6,cy-3,0xFF303A47);g.fill(cx-4,cy-12,cx+4,cy-4,0xFF667383);g.fill(cx-2,cy-11,cx+2,cy-5,0xFF252D38);g.fill(cx-5,cy-13,cx-3,cy-10,glint);
+        g.fill(cx-11,cy-3,cx+11,cy+12,shadow);g.fill(cx-9,cy-2,cx+9,cy+10,metal);g.fill(cx-8,cy-2,cx+7,cy,0xFF9AA6B3);g.fill(cx-8,cy,cx+8,cy+8,0xFF566170);g.fill(cx-7,cy+1,cx+6,cy+7,0xFF3A4350);g.fill(cx+7,cy,cx+9,cy+9,0xFF202833);g.fill(cx-6,cy+1,cx-5,cy+6,0xFFB7C1CC);
+        g.fill(cx-2,cy+2,cx+3,cy+7,0xFF11151B);g.fill(cx-1,cy+2,cx+2,cy+4,0xFF080A0E);g.fill(cx,cy+5,cx+1,cy+7,0xFF080A0E);
+        g.fill(cx-7,cy+1,cx-5,cy+3,0xFFD0D7E0);g.fill(cx+5,cy+1,cx+7,cy+3,0xFF202833);g.fill(cx-7,cy+6,cx-5,cy+8,0xFF202833);g.fill(cx+5,cy+6,cx+7,cy+8,0xFF9AA6B3);
     }
 
     private void updateScrollAnimation() {
@@ -350,6 +322,7 @@ public final class QuestTreeScreen extends Screen {
             case "rare" -> 0xFF5799E8;
             case "epic" -> 0xFFB36BFF;
             case "legendary" -> animatedBlend(0xFFFFB928, 0xFFFFFF55, time);
+            case "mythical" -> 0xFF555A64;
             case "sacred" -> animatedBlend(0xFFE5E8EF, 0xFF858D9C, time);
             default -> 0xFFB8B8B8;
         };
@@ -363,8 +336,8 @@ public final class QuestTreeScreen extends Screen {
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
-    private void drawCategoryFrame(GuiGraphics g, int x, int y, int w, int h, String category) {
-        int color = categoryAccent(category);
+    private void drawCategoryFrame(GuiGraphics g, int x, int y, int w, int h, String rarity) {
+        int color = rarityColor(rarity, System.currentTimeMillis());
         g.fill(x + 2, y + 1, x + w - 2, y + 2, color);
         g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, color);
         g.fill(x + 1, y + 2, x + 2, y + h - 2, color);
@@ -770,15 +743,25 @@ public final class QuestTreeScreen extends Screen {
     }
 
     private void drawOutlinedText(GuiGraphics g, Component value, int x, int y, int color, int outline) {
-        g.drawString(font, value, x - 1, y, outline, false);
-        g.drawString(font, value, x + 1, y, outline, false);
-        g.drawString(font, value, x, y - 1, outline, false);
-        g.drawString(font, value, x, y + 1, outline, false);
-        g.drawString(font, value, x - 1, y - 1, outline, false);
-        g.drawString(font, value, x + 1, y - 1, outline, false);
-        g.drawString(font, value, x - 1, y + 1, outline, false);
-        g.drawString(font, value, x + 1, y + 1, outline, false);
-        g.drawString(font, value, x, y, color, false);
+        drawOutlinedText(g, value, x, y, color, outline, 1.08F);
+    }
+
+    private void drawOutlinedText(GuiGraphics g, Component value, int x, int y,
+                                  int color, int outline, float scale) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(scale, scale, 1.0F);
+        g.drawString(font, value, 2, 2, 0x99000000, false);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                if (dx == 0 && dy == 0) continue;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) == 2 || dx == 0 || dy == 0) {
+                    g.drawString(font, value, dx, dy, outline, false);
+                }
+            }
+        }
+        g.drawString(font, value, 0, 0, color, false);
+        g.pose().popPose();
     }
 
     private int darken(int color, int amount) {

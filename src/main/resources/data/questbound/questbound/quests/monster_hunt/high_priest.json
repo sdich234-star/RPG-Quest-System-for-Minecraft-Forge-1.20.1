@@ -1,0 +1,18 @@
+{
+  "title": "Жрец кровавого культа",
+  "description": "Он проповедует смерть во имя своего кровавого божества. Его заклинания несут погибель, а клинок не оставляет шанса отступить. Прерви его жестокое служение и положи конец его власти.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 160
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "dungeons_and_combat:high_priest",
+      "count": 1
+    }
+  ]
+}

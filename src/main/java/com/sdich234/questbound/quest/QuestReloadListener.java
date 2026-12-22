@@ -60,7 +60,7 @@ public final class QuestReloadListener extends SimpleJsonResourceReloadListener 
         String description = json.has("description") ? json.get("description").getAsString() : "";
         String category = requiredString(json, "category");
         String rarity = json.has("rarity") ? json.get("rarity").getAsString().trim().toLowerCase() : "common";
-        if (!List.of("common", "uncommon", "rare", "epic", "legendary", "sacred").contains(rarity)) {
+        if (!List.of("common", "uncommon", "rare", "epic", "legendary", "mythical", "sacred").contains(rarity)) {
             throw new JsonParseException("Unknown quest rarity: " + rarity);
         }
         boolean hidden = json.has("hidden") && json.get("hidden").getAsBoolean();

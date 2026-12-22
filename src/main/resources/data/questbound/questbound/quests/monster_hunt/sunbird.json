@@ -1,0 +1,18 @@
+{
+  "title": "Солнечная птица",
+  "description": "Древнее солнце обрело крылья. Его пламя очищает землю, а каждый взмах несёт гибель тем, кто осмелился приблизиться. Найди Солнечную птицу и докажи, что даже небесное создание можно одолеть.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 250
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:umvuthi",
+      "count": 1
+    }
+  ]
+}

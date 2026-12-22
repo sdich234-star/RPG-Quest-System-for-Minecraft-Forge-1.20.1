@@ -1,0 +1,18 @@
+{
+  "title": "Повелитель ледяной пустоши",
+  "description": "В ледяной глуши пробудился исполин, чьё дыхание сковывает всё вокруг. Его следы ведут к месту, где даже самые смелые охотники исчезают без следа. Найди Frostmaw и переживи встречу с хозяином метели.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 250
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:frostmaw",
+      "count": 1
+    }
+  ]
+}

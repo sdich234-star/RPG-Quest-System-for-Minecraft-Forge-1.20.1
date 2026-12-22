@@ -71,10 +71,10 @@ public final class ShopScreen extends Screen {
             ItemStack stack = id == null ? ItemStack.EMPTY
                     : BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
             if (!stack.isEmpty()) {
-                int iconX = x + (cardW - 32) / 2;
+                int iconX = x + (cardW - 45) / 2;
                 g.pose().pushPose();
-                g.pose().translate(iconX, y + 8, 0);
-                g.pose().scale(2.0F, 2.0F, 1.0F);
+                g.pose().translate(iconX, y + 5, 0);
+                g.pose().scale(2.8F, 2.8F, 1.0F);
                 g.renderItem(stack, 0, 0);
                 g.pose().popPose();
                 if (hovered) g.renderTooltip(font, stack, mouseX, mouseY);
@@ -82,17 +82,17 @@ public final class ShopScreen extends Screen {
 
             String name = stack.isEmpty() ? item.id() : stack.getHoverName().getString();
             g.pose().pushPose();
-            g.pose().translate(x + cardW / 2.0, y + 51, 0);
-            g.pose().scale(1.12F, 1.12F, 1.0F);
-            g.drawCenteredString(font, trim(name, cardW - 16), 0, 0, 0xFFE8E1EA);
+            g.pose().translate(x + cardW / 2.0, y + 57, 0);
+            g.pose().scale(1.20F, 1.20F, 1.0F);
+            g.drawCenteredString(font, trim(name, Math.max(1, (int) ((cardW - 16) / 1.20F))), 0, 0, 0xFFE8E1EA);
             g.pose().popPose();
 
             g.pose().pushPose();
-            g.pose().translate(x + cardW / 2.0, y + 71, 0);
-            g.pose().scale(1.08F, 1.08F, 1.0F);
+            g.pose().translate(x + cardW / 2.0, y + 78, 0);
+            g.pose().scale(1.16F, 1.16F, 1.0F);
             g.drawCenteredString(font, rarityName(item.rarity()), 0, 0, rarityColor(item.rarity(), System.currentTimeMillis()));
             g.pose().popPose();
-            g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 91, 0xFFE4C8FF);
+            g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 99, 0xFFE4C8FF);
 
             boolean locked = item.lockTicks() > elapsedTicks;
             boolean cannotBuy = locked || data.balance() < item.price() || pendingSlot == i;
@@ -107,12 +107,12 @@ public final class ShopScreen extends Screen {
 
             int pinX = x + 7, pinY = y + 7;
             drawPin(g, pinX, pinY, item.pinned());
-            boolean pinHovered = mouseX >= pinX - 2 && mouseX <= pinX + 16
-                    && mouseY >= pinY - 2 && mouseY <= pinY + 16;
+            boolean pinHovered = mouseX >= pinX - 3 && mouseX <= pinX + 20
+                    && mouseY >= pinY - 3 && mouseY <= pinY + 20;
             if (pinHovered) {
                 String hint = item.pinned() ? "Открепить" : "Закрепить";
                 int tw = font.width(hint) + 12;
-                int tx = Math.min(width - tw - 8, pinX + 19);
+                int tx = Math.min(width - tw - 8, pinX + 23);
                 int ty = pinY + 1;
                 g.fill(tx, ty, tx + tw, ty + 18, 0xF018171E);
                 g.fill(tx, ty, tx + tw, ty + 1, 0xFFE2C58A);
@@ -156,6 +156,7 @@ public final class ShopScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(x + 8.0F, y + 8.0F, 0.0F);
         g.pose().mulPose(Axis.ZP.rotationDegrees(34.0F));
+        g.pose().scale(1.15F, 1.15F, 1.0F);
 
         // Dark silhouette and soft offset shadow.
         g.fill(-4, -8, 4, -2, outline);
@@ -164,14 +165,19 @@ public final class ShopScreen extends Screen {
         g.fill(-3, -7, 3, -3, shade);
         g.fill(-2, -2, 2, 5, shade);
         g.fill(-1, 5, 1, 8, shade);
+        g.fill(-5, -6, 5, -2, 0x66000000);
 
         // Head bevels and reflective face.
+        g.fill(-4, -7, 4, -3, outline);
         g.fill(-3, -7, 3, -3, metal);
         g.fill(-2, -8, 2, -7, highlight);
         g.fill(-4, -5, -3, -3, shade);
         g.fill(3, -5, 4, -3, shade);
         g.fill(-2, -6, 1, -4, highlight);
         g.fill(1, -4, 3, -3, shade);
+        g.fill(-1, -5, 1, -4, 0xFFFFFFFF);
+        g.fill(-3, -3, 3, -2, outline);
+        g.fill(-2, -2, 2, -1, metal);
 
         // Narrow shaft with a bright edge and a sharpened point.
         g.fill(-2, -2, 2, 5, metal);

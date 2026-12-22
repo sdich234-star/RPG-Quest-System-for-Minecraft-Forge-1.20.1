@@ -1,0 +1,18 @@
+{
+  "title": "Проклятие бездны",
+  "description": "В забытых землях обитает древнее чудовище. Его поступь сотрясает землю, а ярость не знает пощады. Выйди навстречу зверю и докажи, что даже древние создания смертны.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 160
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "saintsdragons:atroxiia",
+      "count": 1
+    }
+  ]
+}

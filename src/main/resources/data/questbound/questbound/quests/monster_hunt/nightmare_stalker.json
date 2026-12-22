@@ -1,0 +1,18 @@
+{
+  "title": "Тьма наблюдает",
+  "description": "Сначала ты заметишь лишь два глаза в темноте. Затем услышишь шаги за спиной. Он неустанно преследует свою добычу и не отпустит её до самого рассвета. Найди охотника прежде, чем он найдёт тебя.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 250
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:nightmare_stalker",
+      "count": 1
+    }
+  ]
+}

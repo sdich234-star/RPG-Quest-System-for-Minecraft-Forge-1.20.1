@@ -18,7 +18,7 @@ public final class QuestCompletionToast {
     private static String rarity = "common";
     private static int reward;
     private static long shownAt;
-    private static final long TOTAL_MS = 4500L;
+    private static final long TOTAL_MS = 6000L;
     private static final long FADE_MS = 250L;
 
     private QuestCompletionToast() {}
@@ -105,6 +105,7 @@ public final class QuestCompletionToast {
             case "rare" -> 0xFF5799E8;
             case "epic" -> 0xFFB36BFF;
             case "legendary" -> 0xFFFFC83D;
+            case "mythical" -> 0xFF555A64;
             case "sacred" -> 0xFFE5E8EF;
             default -> 0xFFB8B8B8;
         };
@@ -116,6 +117,7 @@ public final class QuestCompletionToast {
             case "rare" -> "Редкий";
             case "epic" -> "Эпический";
             case "legendary" -> "Легендарный";
+            case "mythical" -> "Мифический";
             case "sacred" -> "Священный";
             default -> "Обычный";
         };
