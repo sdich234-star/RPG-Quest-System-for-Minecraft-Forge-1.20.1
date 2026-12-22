@@ -8,7 +8,7 @@
     "ksury": 15
   },
   "prerequisites": [
-    "questbound:first_steps"
+    "questbound:story/first_steps"
   ],
   "objectives": [
     {
