@@ -48,6 +48,10 @@ public final class QuestTreeScreen extends Screen {
     private double scrollOffset;
     private double targetScrollOffset;
     private long categoryChangedAt = System.currentTimeMillis();
+    private long screenTransitionStartedAt = System.currentTimeMillis();
+    private QuestNetwork.TreeSnapshot cachedSnapshot;
+    private String cachedCategory;
+    private List<QuestNetwork.QuestView> cachedQuests = List.of();
 
     public QuestTreeScreen() {
         super(Component.translatable("screen.questbound.quest_tree"));
@@ -66,6 +70,7 @@ public final class QuestTreeScreen extends Screen {
     private List<QuestNetwork.QuestView> categoryQuests() {
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
         if (snapshot == null) return List.of();
+        if (snapshot == cachedSnapshot && selectedCategory.equals(cachedCategory)) return cachedQuests;
 
         List<QuestNetwork.QuestView> result = new ArrayList<>();
         for (QuestNetwork.QuestView quest : snapshot.quests()) {
@@ -75,7 +80,10 @@ public final class QuestTreeScreen extends Screen {
                 .comparingInt((QuestNetwork.QuestView quest) -> quest.completed() ? 2 : quest.active() ? 0 : 1)
                 .thenComparingInt(quest -> rarityOrder(quest.rarity()))
                 .thenComparing(QuestNetwork.QuestView::id));
-        return result;
+        cachedSnapshot = snapshot;
+        cachedCategory = selectedCategory;
+        cachedQuests = List.copyOf(result);
+        return cachedQuests;
     }
 
     /**
@@ -158,6 +166,7 @@ public final class QuestTreeScreen extends Screen {
         if (snapshot == null) {
             graphics.drawCenteredString(font, Component.translatable("screen.questbound.loading"),
                     centerX + centerW / 2, height / 2, MUTED);
+            drawScreenTransition(graphics);
             super.render(graphics, mouseX, mouseY, partialTick);
             return;
         }
@@ -211,6 +220,7 @@ public final class QuestTreeScreen extends Screen {
         renderDetails(graphics, snapshot, detailsX, centerY, detailsW);
         graphics.drawString(font, Component.translatable("screen.questbound.close_hint"),
                 20, height - 25, MUTED, false);
+        drawScreenTransition(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -316,6 +326,14 @@ public final class QuestTreeScreen extends Screen {
         g.fill(cx-11,cy-3,cx+11,cy+12,shadow);g.fill(cx-9,cy-2,cx+9,cy+10,metal);g.fill(cx-8,cy-2,cx+7,cy,0xFF9AA6B3);g.fill(cx-8,cy,cx+8,cy+8,0xFF566170);g.fill(cx-7,cy+1,cx+6,cy+7,0xFF3A4350);g.fill(cx+7,cy,cx+9,cy+9,0xFF202833);g.fill(cx-6,cy+1,cx-5,cy+6,0xFFB7C1CC);
         g.fill(cx-2,cy+2,cx+3,cy+7,0xFF11151B);g.fill(cx-1,cy+2,cx+2,cy+4,0xFF080A0E);g.fill(cx,cy+5,cx+1,cy+7,0xFF080A0E);
         g.fill(cx-7,cy+1,cx-5,cy+3,0xFFD0D7E0);g.fill(cx+5,cy+1,cx+7,cy+3,0xFF202833);g.fill(cx-7,cy+6,cx-5,cy+8,0xFF202833);g.fill(cx+5,cy+6,cx+7,cy+8,0xFF9AA6B3);
+    }
+
+    private void drawScreenTransition(GuiGraphics graphics) {
+        long elapsed = System.currentTimeMillis() - screenTransitionStartedAt;
+        if (elapsed < 260L) {
+            int alpha = (int) (190.0F * (1.0F - elapsed / 260.0F));
+            graphics.fill(0, 0, width, height, (alpha << 24));
+        }
     }
 
     private void updateScrollAnimation() {
