@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative shop packets, separate from quest-tree synchronization. */
 public final class ShopNetwork {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Questbound.id("shop"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static boolean registered;
@@ -56,7 +56,9 @@ public final class ShopNetwork {
         CHANNEL.sendToServer(new PinRequest(slot));
     }
 
-    private static void sendSnapshot(ServerPlayer player) {
+    private static void sendSnapshot(ServerPlayer player) { sendSnapshot(player, ""); }
+
+    private static void sendSnapshot(ServerPlayer player, String notice) {
         ShopService.ensureInitialized(player);
         List<ShopItem> items = new ArrayList<>();
         for (ResourceLocation id : ShopService.stock(player)) {
@@ -71,7 +73,7 @@ public final class ShopNetwork {
                         com.sdich234.questbound.quest.QuestPlayerData.getKsury(player),
                         ShopService.remainingTicks(player), items,
                         ShopService.manualRefreshPrice(player),
-                        ShopService.manualRefreshResetRemainingTicks(player)));
+                        ShopService.manualRefreshResetRemainingTicks(player), notice));
     }
 
     private static final class RequestShop {
@@ -98,12 +100,7 @@ public final class ShopNetwork {
                 ServerPlayer player = context.getSender();
                 if (player != null) {
                     boolean bought = ShopService.purchase(player, slot);
-                    if (bought) {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§aПокупка совершена!"));
-                    } else {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§cНе хватает Ксуров или товар недоступен."));
-                    }
-                    sendSnapshot(player);
+                    sendSnapshot(player, bought ? "Покупка совершена!" : "Недостаточно Ксуров или товар недоступен.");
                 }
             });
             context.setPacketHandled(true);
@@ -118,14 +115,7 @@ public final class ShopNetwork {
                 if (player != null) {
                     int price = ShopService.manualRefreshPrice(player);
                     boolean refreshed = ShopService.manualRefresh(player);
-                    if (refreshed) {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "§aАссортимент обновлён за " + price + " Ксуров."));
-                    } else {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "§cНедостаточно Ксуров для обновления. Нужно: " + price + "."));
-                    }
-                    sendSnapshot(player);
+                    sendSnapshot(player, refreshed ? "Ассортимент обновлён за " + price + " Ксуров." : "Недостаточно Ксуров для обновления. Нужно: " + price + ".");
                 }
             });
             context.setPacketHandled(true);
@@ -158,14 +148,16 @@ public final class ShopNetwork {
         private final List<ShopItem> items;
         private final int manualRefreshPrice;
         private final int manualRefreshResetRemainingTicks;
+        private final String notice;
 
         private ShopSnapshot(int balance, int remainingTicks, List<ShopItem> items,
-                             int manualRefreshPrice, int manualRefreshResetRemainingTicks) {
+                             int manualRefreshPrice, int manualRefreshResetRemainingTicks, String notice) {
             this.balance = balance;
             this.remainingTicks = remainingTicks;
             this.items = List.copyOf(items);
             this.manualRefreshPrice = manualRefreshPrice;
             this.manualRefreshResetRemainingTicks = manualRefreshResetRemainingTicks;
+            this.notice = notice == null ? "" : notice;
         }
 
         public int balance() { return balance; }
@@ -173,6 +165,7 @@ public final class ShopNetwork {
         public List<ShopItem> items() { return items; }
         public int manualRefreshPrice() { return manualRefreshPrice; }
         public int manualRefreshResetRemainingTicks() { return manualRefreshResetRemainingTicks; }
+        public String notice() { return notice; }
 
         private void encode(FriendlyByteBuf buffer) {
             buffer.writeVarInt(balance);
@@ -187,6 +180,7 @@ public final class ShopNetwork {
             }
             buffer.writeVarInt(manualRefreshPrice);
             buffer.writeVarInt(manualRefreshResetRemainingTicks);
+            buffer.writeUtf(notice, 256);
         }
 
         private static ShopSnapshot decode(FriendlyByteBuf buffer) {
@@ -204,7 +198,8 @@ public final class ShopNetwork {
             }
             int manualPrice = Math.max(0, buffer.readVarInt());
             int manualReset = Math.max(0, buffer.readVarInt());
-            return new ShopSnapshot(balance, remaining, items, manualPrice, manualReset);
+            String notice = buffer.readUtf(256);
+            return new ShopSnapshot(balance, remaining, items, manualPrice, manualReset, notice);
         }
 
         private void handle(Supplier<NetworkEvent.Context> supplier) {
