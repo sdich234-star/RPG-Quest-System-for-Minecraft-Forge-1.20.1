@@ -1,0 +1,20 @@
+{
+  "title": "Первая ночь",
+  "description": "Подготовься к ночным опасностям и создай факелы.",
+  "category": "story",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 15
+  },
+  "prerequisites": [
+    "questbound:first_steps"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:torch",
+      "count": 8
+    }
+  ]
+}
