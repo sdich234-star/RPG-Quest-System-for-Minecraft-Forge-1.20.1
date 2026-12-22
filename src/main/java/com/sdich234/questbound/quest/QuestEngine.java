@@ -1,6 +1,7 @@
 package com.sdich234.questbound.quest;
 
 import com.sdich234.questbound.Questbound;
+import com.sdich234.questbound.network.QuestNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +72,7 @@ public final class QuestEngine {
             return;
         }
 
+        boolean changedAny = false;
         for (ResourceLocation questId : QuestPlayerData.getActiveQuestIds(player)) {
             QuestDefinition quest = QuestRegistry.get(questId).orElse(null);
             if (quest == null) {
@@ -88,13 +90,16 @@ public final class QuestEngine {
                 int updated = (int) Math.min((long) objective.count(), (long) previous + amount);
                 if (updated != previous) {
                     QuestPlayerData.setObjectiveProgress(player, questId, i, updated);
+                    changedAny = true;
                 }
             }
 
             if (isComplete(player, quest)) {
                 complete(player, quest);
+                changedAny = true;
             }
         }
+        if (changedAny) QuestNetwork.sync(player);
     }
 
     private static boolean isComplete(ServerPlayer player, QuestDefinition quest) {
