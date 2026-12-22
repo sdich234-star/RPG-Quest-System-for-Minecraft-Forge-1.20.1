@@ -4,7 +4,9 @@ import com.sdich234.questbound.Questbound;
 import com.sdich234.questbound.network.QuestNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -50,6 +52,61 @@ public final class QuestEngine {
 
     public static void onEntityKilled(ServerPlayer player, ResourceLocation entityId) {
         advance(player, "minecraft:kill_entity", entityId, 1);
+    }
+
+
+    /**
+     * Reconciles collect-item objectives with the player's actual inventory.
+     * This also covers items granted by commands and items already owned when
+     * a quest becomes active, for which no pickup event is fired.
+     */
+    public static void onInventoryContents(ServerPlayer player) {
+        boolean changedAny = false;
+
+        for (ResourceLocation questId : QuestPlayerData.getActiveQuestIds(player)) {
+            QuestDefinition quest = QuestRegistry.get(questId).orElse(null);
+            if (quest == null) continue;
+
+            for (int i = 0; i < quest.objectives().size(); i++) {
+                QuestObjective objective = quest.objectives().get(i);
+                if (!"minecraft:collect_item".equals(objective.type())) continue;
+
+                ResourceLocation itemId = ResourceLocation.tryParse(objective.target());
+                if (itemId == null) continue;
+                Item item = ForgeRegistries.ITEMS.getValue(itemId);
+                if (item == null || item == Items.AIR) continue;
+
+                int owned = countItemInInventory(player, item);
+                int previous = QuestPlayerData.getObjectiveProgress(player, questId, i);
+                // Progress is monotonic: consuming or moving the item later does not undo collection.
+                int updated = Math.min(objective.count(), Math.max(previous, owned));
+                if (updated != previous) {
+                    QuestPlayerData.setObjectiveProgress(player, questId, i, updated);
+                    changedAny = true;
+                }
+            }
+
+            if (isComplete(player, quest)) {
+                complete(player, quest);
+                changedAny = true;
+            }
+        }
+
+        if (changedAny) QuestNetwork.sync(player);
+    }
+
+    private static int countItemInInventory(ServerPlayer player, Item item) {
+        int count = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            if (stack.is(item)) count += stack.getCount();
+        }
+        for (ItemStack stack : player.getInventory().armor) {
+            if (stack.is(item)) count += stack.getCount();
+        }
+        for (ItemStack stack : player.getInventory().offhand) {
+            if (stack.is(item)) count += stack.getCount();
+        }
+        return count;
     }
 
     public static void onItemCollected(ServerPlayer player, ResourceLocation itemId, int count) {

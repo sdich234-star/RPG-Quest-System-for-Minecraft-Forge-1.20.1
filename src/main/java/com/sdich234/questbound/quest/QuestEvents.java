@@ -68,6 +68,7 @@ public final class QuestEvents {
         // Iron's Spells stores spell levels in the ISB_Spells item tag.
         // Check at one-second intervals and use reflection so the mod remains optional.
         if (player.tickCount % 20 == 0) {
+            QuestEngine.onInventoryContents(player);
             if (hasMaxLevelSpell(player)) QuestEngine.onSpellMastered(player);
             if (isInsideWizardTower(player)) QuestEngine.onWizardTowerDiscovered(player);
         }
