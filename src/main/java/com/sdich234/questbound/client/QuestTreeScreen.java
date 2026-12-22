@@ -236,18 +236,26 @@ public final class QuestTreeScreen extends Screen {
             ResourceLocation targetId = ResourceLocation.tryParse(objective.target());
             ItemStack targetStack = targetId == null ? ItemStack.EMPTY
                     : BuiltInRegistries.ITEM.getOptional(targetId).map(ItemStack::new).orElse(ItemStack.EMPTY);
+            boolean killObjective = "minecraft:kill_entity".equals(objective.type());
+            Component entityName = targetId == null ? null
+                    : BuiltInRegistries.ENTITY_TYPE.getOptional(targetId)
+                            .map(type -> Component.translatable(type.getDescriptionId())).orElse(null);
+
+            // For mob objectives, use the matching spawn-egg texture as the compact in-game mob icon.
+            if (targetStack.isEmpty() && killObjective && targetId != null) {
+                ResourceLocation eggId = new ResourceLocation(targetId.getNamespace(),
+                        targetId.getPath() + "_spawn_egg");
+                targetStack = BuiltInRegistries.ITEM.getOptional(eggId)
+                        .map(ItemStack::new).orElse(ItemStack.EMPTY);
+            }
 
             Component targetName;
             if (!targetStack.isEmpty()) {
-                // Item names come from Minecraft's own language files, so they follow the player's language.
-                targetName = targetStack.getHoverName();
+                targetName = killObjective && entityName != null ? entityName : targetStack.getHoverName();
                 graphics.renderItem(targetStack, textX, cursorY - 4);
                 graphics.drawString(font, trim(targetName.getString(), panelWidth - 42),
                         textX + 22, cursorY, TEXT, false);
             } else {
-                Component entityName = targetId == null ? null
-                        : BuiltInRegistries.ENTITY_TYPE.getOptional(targetId)
-                                .map(type -> Component.translatable(type.getDescriptionId())).orElse(null);
                 String fallback = targetId == null ? objective.target()
                         : targetId.getPath().replace('_', ' ');
                 targetName = entityName == null ? Component.literal(fallback) : entityName;
