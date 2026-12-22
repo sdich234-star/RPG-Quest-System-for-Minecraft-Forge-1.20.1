@@ -1,0 +1,18 @@
+{
+  "title": "Алмазная находка",
+  "description": "Добудь и подними настоящий алмаз.",
+  "category": "crafting",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:diamond",
+      "count": 1
+    }
+  ]
+}
