@@ -22,6 +22,7 @@ public final class ShopService {
     private static final String ELAPSED = "shop_elapsed_ticks";
     private static final String MANUAL_REFRESH_COUNT = "shop_manual_refresh_count";
     private static final String MANUAL_REFRESH_ELAPSED = "shop_manual_refresh_elapsed_ticks";
+    private static final String PINNED_ITEM = "shop_pinned_item";
     private static final Random RANDOM = new Random();
 
     private ShopService() {
@@ -67,28 +68,52 @@ public final class ShopService {
     }
 
     private static void generateStock(CompoundTag tag) {
+        ResourceLocation pinned = ResourceLocation.tryParse(tag.getString(PINNED_ITEM));
+        List<ResourceLocation> selected = new ArrayList<>();
+        if (pinned != null && ForgeRegistries.ITEMS.containsKey(pinned)) selected.add(pinned);
+
         List<ShopCatalog.Entry> pool = ShopCatalog.availableEntries();
-        ListTag stock = new ListTag();
-        List<ShopCatalog.Entry> selected = new ArrayList<>();
-
+        pool.removeIf(entry -> selected.contains(entry.id()));
         while (!pool.isEmpty() && selected.size() < ShopCatalog.STOCK_SIZE) {
-            int totalWeight = pool.stream().mapToInt(ShopCatalog.Entry::weight).sum();
-            int roll = RANDOM.nextInt(Math.max(1, totalWeight));
-            int chosenIndex = 0;
-            for (int i = 0; i < pool.size(); i++) {
-                roll -= pool.get(i).weight();
-                if (roll < 0) {
-                    chosenIndex = i;
-                    break;
-                }
-            }
-            selected.add(pool.remove(chosenIndex));
+            ShopCatalog.Entry chosen = drawEntry(pool);
+            selected.add(chosen.id());
+            pool.remove(chosen);
         }
 
-        for (ShopCatalog.Entry entry : selected) {
-            stock.add(StringTag.valueOf(entry.id().toString()));
-        }
+        ListTag stock = new ListTag();
+        for (ResourceLocation id : selected) stock.add(StringTag.valueOf(id.toString()));
         tag.put(STOCK, stock);
+    }
+
+    private static ShopCatalog.Entry drawEntry(List<ShopCatalog.Entry> pool) {
+        int totalWeight = pool.stream().mapToInt(ShopCatalog.Entry::weight).sum();
+        int roll = RANDOM.nextInt(Math.max(1, totalWeight));
+        for (ShopCatalog.Entry entry : pool) {
+            roll -= entry.weight();
+            if (roll < 0) return entry;
+        }
+        return pool.get(pool.size() - 1);
+    }
+
+    private static ResourceLocation drawReplacement(List<ResourceLocation> current, ResourceLocation exclude) {
+        List<ShopCatalog.Entry> pool = ShopCatalog.availableEntries();
+        pool.removeIf(entry -> entry.id().equals(exclude) || current.contains(entry.id()));
+        if (pool.isEmpty()) return null;
+        return drawEntry(pool).id();
+    }
+
+    public static boolean togglePinned(ServerPlayer player, int slot) {
+        List<ResourceLocation> current = stock(player);
+        if (slot < 0 || slot >= current.size()) return false;
+        CompoundTag tag = data(player);
+        String selected = current.get(slot).toString();
+        if (selected.equals(tag.getString(PINNED_ITEM))) tag.remove(PINNED_ITEM);
+        else tag.putString(PINNED_ITEM, selected);
+        return true;
+    }
+
+    public static boolean isPinned(ServerPlayer player, ResourceLocation id) {
+        return id != null && id.toString().equals(data(player).getString(PINNED_ITEM));
     }
 
     public static List<ResourceLocation> stock(ServerPlayer player) {
@@ -144,15 +169,17 @@ public final class ShopService {
 
         ItemStack stack = new ItemStack(entry.item());
         Inventory inventory = player.getInventory();
-        if (!inventory.add(stack)) {
-            player.drop(stack, false);
-        }
+        if (!inventory.add(stack)) player.drop(stack, false);
 
+        CompoundTag tag = data(player);
+        if (id.toString().equals(tag.getString(PINNED_ITEM))) tag.remove(PINNED_ITEM);
+        ResourceLocation replacement = drawReplacement(current, id);
         ListTag updated = new ListTag();
         for (int i = 0; i < current.size(); i++) {
-            if (i != slot) updated.add(StringTag.valueOf(current.get(i).toString()));
+            ResourceLocation value = i == slot && replacement != null ? replacement : current.get(i);
+            updated.add(StringTag.valueOf(value.toString()));
         }
-        data(player).put(STOCK, updated);
+        tag.put(STOCK, updated);
         return true;
     }
 }
