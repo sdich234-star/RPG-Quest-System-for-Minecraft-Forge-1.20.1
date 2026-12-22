@@ -19,6 +19,7 @@ public final class ShopScreen extends Screen {
     private static int pendingSlot = -1;
     private static boolean refreshPending;
     private static String notice = "";
+    private final long screenTransitionStartedAt = System.currentTimeMillis();
 
     public ShopScreen() { super(Component.literal("Лавка Ксуров")); }
 
@@ -48,6 +49,7 @@ public final class ShopScreen extends Screen {
         if (data == null) {
             g.drawCenteredString(font, "Загрузка ассортимента...", width / 2, height / 2, 0xFFB8B0BF);
             g.drawString(font, "Esc — назад", 24, height - 27, 0xFFAAA3B0);
+            drawScreenTransition(g);
             super.render(g, mouseX, mouseY, partialTick);
             return;
         }
@@ -149,7 +151,16 @@ public final class ShopScreen extends Screen {
                 : "Обновить ассортимент — " + data.manualRefreshPrice() + " Ксуров",
                 width / 2, refreshY + 6, canAffordRefresh ? 0xFFFFFFFF : 0xFFAAA4AA);
         g.drawString(font, "Esc — назад", 24, height - 27, 0xFFAAA3B0);
+        drawScreenTransition(g);
         super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private void drawScreenTransition(GuiGraphics g) {
+        long elapsed = System.currentTimeMillis() - screenTransitionStartedAt;
+        if (elapsed < 260L) {
+            int alpha = (int) (190.0F * (1.0F - elapsed / 260.0F));
+            g.fill(0, 0, width, height, alpha << 24);
+        }
     }
 
     private void drawPin(GuiGraphics g, int x, int y, boolean pinned) {
