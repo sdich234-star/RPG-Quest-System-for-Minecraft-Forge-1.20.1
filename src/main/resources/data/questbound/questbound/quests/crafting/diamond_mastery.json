@@ -1,0 +1,20 @@
+{
+  "title": "Мастер алмазного дела",
+  "description": "Создай алмазную кирку — инструмент достойный опытного искателя.",
+  "category": "crafting",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 70
+  },
+  "prerequisites": [
+    "questbound:crafting/iron_tool"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_pickaxe",
+      "count": 1
+    }
+  ]
+}
