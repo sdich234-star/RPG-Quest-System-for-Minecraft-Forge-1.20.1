@@ -36,6 +36,8 @@ public final class ShopNetwork {
                 PurchaseRequest::encode, PurchaseRequest::decode, PurchaseRequest::handle);
         CHANNEL.registerMessage(3, ManualRefreshRequest.class,
                 (message, buffer) -> { }, buffer -> new ManualRefreshRequest(), ManualRefreshRequest::handle);
+        CHANNEL.registerMessage(4, PinRequest.class,
+                PinRequest::encode, PinRequest::decode, PinRequest::handle);
     }
 
     public static void requestShop() {
@@ -50,13 +52,17 @@ public final class ShopNetwork {
         CHANNEL.sendToServer(new ManualRefreshRequest());
     }
 
+    public static void togglePin(int slot) {
+        CHANNEL.sendToServer(new PinRequest(slot));
+    }
+
     private static void sendSnapshot(ServerPlayer player) {
         ShopService.ensureInitialized(player);
         List<ShopItem> items = new ArrayList<>();
         for (ResourceLocation id : ShopService.stock(player)) {
             ShopCatalog.Entry entry = ShopCatalog.find(id);
             if (entry != null) {
-                items.add(new ShopItem(id.toString(), entry.rarity(), entry.price()));
+                items.add(new ShopItem(id.toString(), entry.rarity(), entry.price(), ShopService.isPinned(player, id)));
             }
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
@@ -125,6 +131,26 @@ public final class ShopNetwork {
         }
     }
 
+    private static final class PinRequest {
+        private final int slot;
+        private PinRequest(int slot) { this.slot = slot; }
+        private void encode(FriendlyByteBuf buffer) { buffer.writeVarInt(slot); }
+        private static PinRequest decode(FriendlyByteBuf buffer) { return new PinRequest(buffer.readVarInt()); }
+        private void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player != null) {
+                    if (!ShopService.togglePinned(player, slot)) {
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§cНе удалось закрепить товар."));
+                    }
+                    sendSnapshot(player);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
     public static final class ShopSnapshot {
         private final int balance;
         private final int remainingTicks;
@@ -155,6 +181,7 @@ public final class ShopNetwork {
                 buffer.writeUtf(item.id(), 256);
                 buffer.writeUtf(item.rarity(), 32);
                 buffer.writeVarInt(item.price());
+                buffer.writeBoolean(item.pinned());
             }
             buffer.writeVarInt(manualRefreshPrice);
             buffer.writeVarInt(manualRefreshResetRemainingTicks);
@@ -170,7 +197,7 @@ public final class ShopNetwork {
             List<ShopItem> items = new ArrayList<>();
             for (int i = 0; i < size; i++) {
                 items.add(new ShopItem(buffer.readUtf(256), buffer.readUtf(32),
-                        Math.max(0, buffer.readVarInt())));
+                        Math.max(0, buffer.readVarInt()), buffer.readBoolean()));
             }
             int manualPrice = Math.max(0, buffer.readVarInt());
             int manualReset = Math.max(0, buffer.readVarInt());
@@ -185,6 +212,6 @@ public final class ShopNetwork {
         }
     }
 
-    public record ShopItem(String id, String rarity, int price) {
+    public record ShopItem(String id, String rarity, int price, boolean pinned) {
     }
 }
