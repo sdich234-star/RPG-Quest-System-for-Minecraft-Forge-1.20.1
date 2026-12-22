@@ -14,7 +14,7 @@
   "screen.questbound.objectives": "Цели",
   "screen.questbound.reward": "Награда: %s Ксуров",
   "screen.questbound.completed": "Выполнено",
-  "screen.questbound.active": "В процессе",
+  "screen.questbound.active": "Доступно",
   "screen.questbound.locked": "Заблокировано",
   "questbound.category.monster_hunt": "Охота на чудовищ",
   "questbound.category.magic": "Магия",

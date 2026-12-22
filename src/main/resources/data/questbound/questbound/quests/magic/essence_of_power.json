@@ -1,0 +1,20 @@
+{
+  "title": "Эссенция силы",
+  "description": "Магия требует топлива. Собери тридцать две единицы тайной эссенции.",
+  "category": "magic",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 90
+  },
+  "prerequisites": [
+    "questbound:magic/birth_of_a_spell"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "irons_spellbooks:arcane_essence",
+      "count": 32
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Вершина магического искусства",
+  "description": "Достигни вершины магического ремесла: создай Арканную наковальню и добудь легендарные чернила для сильнейших свитков.",
+  "category": "magic",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 300
+  },
+  "prerequisites": [
+    "questbound:magic/legacy_of_the_archmage"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "irons_spellbooks:arcane_anvil",
+      "count": 1
+    },
+    {
+      "type": "minecraft:collect_item",
+      "target": "irons_spellbooks:legendary_ink",
+      "count": 1
+    }
+  ]
+}

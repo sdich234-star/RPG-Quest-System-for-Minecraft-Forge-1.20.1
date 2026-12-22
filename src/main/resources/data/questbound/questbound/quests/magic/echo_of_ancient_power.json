@@ -1,0 +1,20 @@
+{
+  "title": "Эхо древнего могущества",
+  "description": "За пределами обычного мира пылает древняя сила. Одолей Эхо Тироса, Первого Носителя Пламени.",
+  "category": "magic",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 185
+  },
+  "prerequisites": [
+    "questbound:magic/king_of_the_catacombs"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "irons_spellbooks:fire_boss",
+      "count": 1
+    }
+  ]
+}

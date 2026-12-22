@@ -14,7 +14,7 @@
   "screen.questbound.objectives": "Objectives",
   "screen.questbound.reward": "Reward: %s Ksury",
   "screen.questbound.completed": "Completed",
-  "screen.questbound.active": "In progress",
+  "screen.questbound.active": "Available",
   "screen.questbound.locked": "Locked",
   "questbound.category.story": "Story",
   "questbound.category.monster_hunt": "Monster Hunt",

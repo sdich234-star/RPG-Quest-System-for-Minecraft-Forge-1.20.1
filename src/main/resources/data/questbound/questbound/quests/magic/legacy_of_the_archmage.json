@@ -1,0 +1,20 @@
+{
+  "title": "Наследие архимага",
+  "description": "Собери знания и редкие материалы, чтобы создать древний кодекс — книгу, хранящую силу высшей магии.",
+  "category": "magic",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 260
+  },
+  "prerequisites": [
+    "questbound:magic/echo_of_ancient_power"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "irons_spellbooks:netherite_spell_book",
+      "count": 1
+    }
+  ]
+}

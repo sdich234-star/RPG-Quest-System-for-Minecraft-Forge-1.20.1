@@ -1,0 +1,20 @@
+{
+  "title": "Башня забытых знаний",
+  "description": "В древних башнях хранятся обрывки знаний, пережившие века. Отыщи магические руины и забери фрагмент древнего знания.",
+  "category": "magic",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 75
+  },
+  "prerequisites": [
+    "questbound:magic/knowledge_on_parchment"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "irons_spellbooks:ancient_knowledge_fragment",
+      "count": 1
+    }
+  ]
+}

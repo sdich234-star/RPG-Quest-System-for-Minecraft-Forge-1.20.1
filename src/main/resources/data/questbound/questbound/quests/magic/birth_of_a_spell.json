@@ -1,0 +1,20 @@
+{
+  "title": "Рождение заклинания",
+  "description": "Настало время создавать собственные чары. Изготовь кузницу свитков, чтобы создавать заклинания.",
+  "category": "magic",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 85
+  },
+  "prerequisites": [
+    "questbound:magic/tower_of_forgotten_knowledge"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "irons_spellbooks:scroll_forge",
+      "count": 1
+    }
+  ]
+}

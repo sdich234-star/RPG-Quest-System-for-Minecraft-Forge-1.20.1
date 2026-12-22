@@ -32,7 +32,29 @@ public final class ShopCatalog {
             new Entry("minecraft:diamond", "epic", 112, 12),
             new Entry("minecraft:totem_of_undying", "mythical", 150, 10),
             new Entry("minecraft:netherite_ingot", "legendary", 184, 8),
-            new Entry("minecraft:enchanted_golden_apple", "legendary", 200, 7)
+            new Entry("minecraft:enchanted_golden_apple", "legendary", 200, 7),
+
+            // Cataclysm: rare materials and endgame crafting components.
+            new Entry("cataclysm:ancient_metal_ingot", "uncommon", 42, 12),
+            new Entry("cataclysm:essence_of_the_storm", "epic", 145, 7),
+            new Entry("cataclysm:ignitium_ingot", "legendary", 205, 5),
+
+            // Mowzie's Mobs: masks, relics and creature materials.
+            new Entry("mowziesmobs:naga_fang", "common", 24, 16),
+            new Entry("mowziesmobs:umvuthana_mask_fury", "rare", 92, 8),
+            new Entry("mowziesmobs:ice_crystal", "rare", 105, 7),
+            new Entry("mowziesmobs:earthrend_gauntlet", "legendary", 220, 4),
+
+            // Iron's Spells 'n Spellbooks: arcane materials and equipment.
+            new Entry("irons_spellbooks:arcane_essence", "common", 28, 16),
+            new Entry("irons_spellbooks:blank_rune", "uncommon", 48, 12),
+            new Entry("irons_spellbooks:arcane_ingot", "rare", 88, 8),
+            new Entry("irons_spellbooks:amethyst_rapier", "epic", 152, 6),
+            new Entry("irons_spellbooks:netherite_spell_book", "legendary", 235, 4),
+
+            // Farmer's Delight: practical supplies and crafted materials.
+            new Entry("farmersdelight:straw", "common", 12, 16),
+            new Entry("farmersdelight:canvas", "uncommon", 36, 10)
     );
 
     private ShopCatalog() {

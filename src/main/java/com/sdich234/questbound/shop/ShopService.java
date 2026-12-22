@@ -23,6 +23,9 @@ public final class ShopService {
     private static final String MANUAL_REFRESH_COUNT = "shop_manual_refresh_count";
     private static final String MANUAL_REFRESH_ELAPSED = "shop_manual_refresh_elapsed_ticks";
     private static final String PINNED_ITEM = "shop_pinned_item";
+    private static final String PINNED_SLOT = "shop_pinned_slot";
+    private static final String RECENT_ITEMS = "shop_recent_items";
+    private static final int RECENT_HISTORY_SIZE = 18;
     private static final String SLOT_LOCK_PREFIX = "shop_slot_lock_";
     public static final int PURCHASE_REPLACEMENT_LOCK_TICKS = 40;
     private static final Random RANDOM = new Random();
@@ -78,20 +81,77 @@ public final class ShopService {
 
     private static void generateStock(CompoundTag tag) {
         ResourceLocation pinned = ResourceLocation.tryParse(tag.getString(PINNED_ITEM));
-        List<ResourceLocation> selected = new ArrayList<>();
-        if (pinned != null && ForgeRegistries.ITEMS.containsKey(pinned)) selected.add(pinned);
+        int pinnedSlot = tag.contains(PINNED_SLOT, Tag.TAG_INT) ? tag.getInt(PINNED_SLOT) : -1;
+        if (pinned != null && pinnedSlot < 0) {
+            ListTag oldStock = tag.getList(STOCK, Tag.TAG_STRING);
+            for (int i = 0; i < oldStock.size(); i++) {
+                if (pinned.toString().equals(oldStock.getString(i))) {
+                    pinnedSlot = i;
+                    break;
+                }
+            }
+        }
+        if (pinned == null || !ForgeRegistries.ITEMS.containsKey(pinned)) {
+            pinned = null;
+            tag.remove(PINNED_ITEM);
+            tag.remove(PINNED_SLOT);
+        } else if (pinnedSlot < 0 || pinnedSlot >= ShopCatalog.STOCK_SIZE) {
+            pinnedSlot = 0;
+        }
+
+        ResourceLocation pinnedForPool = pinned;
+        ResourceLocation[] selected = new ResourceLocation[ShopCatalog.STOCK_SIZE];
+        if (pinned != null) selected[pinnedSlot] = pinned;
 
         List<ShopCatalog.Entry> pool = ShopCatalog.availableEntries();
-        pool.removeIf(entry -> selected.contains(entry.id()));
-        while (!pool.isEmpty() && selected.size() < ShopCatalog.STOCK_SIZE) {
+        pool.removeIf(entry -> entry.id().equals(pinnedForPool));
+        List<ResourceLocation> recent = recentItems(tag);
+        List<ShopCatalog.Entry> freshPool = new ArrayList<>(pool);
+        freshPool.removeIf(entry -> recent.contains(entry.id()));
+        int slotsToFill = ShopCatalog.STOCK_SIZE - (pinned == null ? 0 : 1);
+        if (freshPool.size() >= slotsToFill) pool = freshPool;
+
+        for (int slot = 0; slot < selected.length; slot++) {
+            if (selected[slot] != null) continue;
+            if (pool.isEmpty()) {
+                pool = ShopCatalog.availableEntries();
+                for (ResourceLocation chosen : selected) {
+                    if (chosen != null) pool.removeIf(entry -> entry.id().equals(chosen));
+                }
+            }
+            if (pool.isEmpty()) break;
             ShopCatalog.Entry chosen = drawEntry(pool);
-            selected.add(chosen.id());
+            selected[slot] = chosen.id();
             pool.remove(chosen);
         }
 
         ListTag stock = new ListTag();
-        for (ResourceLocation id : selected) stock.add(StringTag.valueOf(id.toString()));
+        List<ResourceLocation> generated = new ArrayList<>();
+        for (ResourceLocation id : selected) {
+            if (id != null) {
+                stock.add(StringTag.valueOf(id.toString()));
+                generated.add(id);
+            }
+        }
         tag.put(STOCK, stock);
+        if (pinned != null) tag.putInt(PINNED_SLOT, pinnedSlot);
+
+        ListTag history = tag.getList(RECENT_ITEMS, Tag.TAG_STRING).copy();
+        for (ResourceLocation id : generated) {
+            history.add(StringTag.valueOf(id.toString()));
+            while (history.size() > RECENT_HISTORY_SIZE) history.remove(0);
+        }
+        tag.put(RECENT_ITEMS, history);
+    }
+
+    private static List<ResourceLocation> recentItems(CompoundTag tag) {
+        ListTag history = tag.getList(RECENT_ITEMS, Tag.TAG_STRING);
+        List<ResourceLocation> result = new ArrayList<>();
+        for (int i = 0; i < history.size(); i++) {
+            ResourceLocation id = ResourceLocation.tryParse(history.getString(i));
+            if (id != null) result.add(id);
+        }
+        return result;
     }
 
     private static ShopCatalog.Entry drawEntry(List<ShopCatalog.Entry> pool) {
@@ -104,9 +164,16 @@ public final class ShopService {
         return pool.get(pool.size() - 1);
     }
 
-    private static ResourceLocation drawReplacement(List<ResourceLocation> current, ResourceLocation exclude) {
+    private static ResourceLocation drawReplacement(List<ResourceLocation> current, ResourceLocation exclude,
+                                                     CompoundTag tag) {
+        List<ResourceLocation> recent = recentItems(tag);
         List<ShopCatalog.Entry> pool = ShopCatalog.availableEntries();
-        pool.removeIf(entry -> entry.id().equals(exclude) || current.contains(entry.id()));
+        pool.removeIf(entry -> entry.id().equals(exclude) || current.contains(entry.id())
+                || recent.contains(entry.id()));
+        if (pool.isEmpty()) {
+            pool = ShopCatalog.availableEntries();
+            pool.removeIf(entry -> entry.id().equals(exclude) || current.contains(entry.id()));
+        }
         if (pool.isEmpty()) return null;
         return drawEntry(pool).id();
     }
@@ -116,8 +183,13 @@ public final class ShopService {
         if (slot < 0 || slot >= current.size()) return false;
         CompoundTag tag = data(player);
         String selected = current.get(slot).toString();
-        if (selected.equals(tag.getString(PINNED_ITEM))) tag.remove(PINNED_ITEM);
-        else tag.putString(PINNED_ITEM, selected);
+        if (selected.equals(tag.getString(PINNED_ITEM))) {
+            tag.remove(PINNED_ITEM);
+            tag.remove(PINNED_SLOT);
+        } else {
+            tag.putString(PINNED_ITEM, selected);
+            tag.putInt(PINNED_SLOT, slot);
+        }
         return true;
     }
 
@@ -188,8 +260,11 @@ public final class ShopService {
         if (!inventory.add(stack)) player.drop(stack, false);
 
         CompoundTag tag = data(player);
-        if (id.toString().equals(tag.getString(PINNED_ITEM))) tag.remove(PINNED_ITEM);
-        ResourceLocation replacement = drawReplacement(current, id);
+        if (id.toString().equals(tag.getString(PINNED_ITEM))) {
+            tag.remove(PINNED_ITEM);
+            tag.remove(PINNED_SLOT);
+        }
+        ResourceLocation replacement = drawReplacement(current, id, tag);
         ListTag updated = new ListTag();
         for (int i = 0; i < current.size(); i++) {
             ResourceLocation value = i == slot && replacement != null ? replacement : current.get(i);

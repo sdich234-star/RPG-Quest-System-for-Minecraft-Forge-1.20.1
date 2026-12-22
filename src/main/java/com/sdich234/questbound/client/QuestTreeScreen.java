@@ -99,8 +99,13 @@ public final class QuestTreeScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         long elapsed = System.currentTimeMillis() - categoryChangedAt;
         int transition = (int) Math.min(255, elapsed * 255L / 420L);
-        drawCategoryScene(graphics, selectedCategory, 255);
-        if (transition < 255) drawCategoryScene(graphics, previousCategory, 255 - transition);
+        if (transition < 255) {
+            drawCategoryScene(graphics, previousCategory, 255);
+            drawCategoryScene(graphics, selectedCategory, transition);
+        } else {
+            drawCategoryScene(graphics, selectedCategory, 255);
+        }
+        drawSceneOverlay(graphics);
 
         graphics.drawString(font, title, 22, 22, GOLD, false);
         QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
@@ -133,9 +138,9 @@ public final class QuestTreeScreen extends Screen {
             boolean selected = category.equals(selectedCategory);
             if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
             drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
-            drawOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
+            drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
                     sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
-                    selected ? 0xFF241A29 : 0xFF17191D);
+                    selected ? 0xFF241A29 : 0xFF17191D, categoryAccent(category));
         }
 
         int centerX = 166;
@@ -146,8 +151,9 @@ public final class QuestTreeScreen extends Screen {
         drawDungeonPanel(graphics, centerX, centerY, centerW, height - 22 - centerY, selectedCategory, false);
         drawDungeonPanel(graphics, detailsX, centerY, width - 16 - detailsX, height - 22 - centerY, selectedCategory, false);
         drawCategoryEmblem(graphics, selectedCategory, centerX + 10, centerY + 8, 1);
-        drawOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(selectedCategory)),
-                centerX + 30, centerY + 10, categoryAccent(selectedCategory), 0xFF211B25);
+        drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(selectedCategory)),
+                centerX + 30, centerY + 10, categoryAccent(selectedCategory), 0xFF211B25,
+                categoryAccent(selectedCategory));
 
         if (snapshot == null) {
             graphics.drawCenteredString(font, Component.translatable("screen.questbound.loading"),
@@ -179,14 +185,12 @@ public final class QuestTreeScreen extends Screen {
                 int background = quest.completed() ? 0xFF28352A
                         : quest.active() ? 0xFF403322 : 0xFF292521;
                 if (selected) background = 0xFF59432B;
-                drawDungeonPanel(graphics, cardX, y, cardW, cardH, selectedCategory, selected);
+                graphics.fill(cardX + 2, y + 2, cardX + cardW - 2, y + cardH - 2,
+                        selected ? 0xFF3B3027 : 0xFF211F20);
                 drawCategoryFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
                 if (!quest.active() && !quest.completed()) {
                     drawLockedCardOverlay(graphics, cardX, y, cardW, cardH);
                 }
-                graphics.fill(cardX + 3, y + 9, cardX + 5, y + cardH - 9,
-                        categoryAccent(selectedCategory));
-
                 drawOutlinedText(graphics, Component.literal(trim(quest.title(), cardW - 42)),
                         cardX + 22, y + 8, quest.completed() ? 0xFF9BC58D : TEXT,
                         0xFF151219, 1.04F);
@@ -352,10 +356,10 @@ public final class QuestTreeScreen extends Screen {
         if (w <= 4 || h <= 4) return;
         int accent = categoryAccent(motif);
         g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xB9101118);
-        g.fill(x, y + 3, x + 2, y + h - 3, 0xE0202028);
-        g.fill(x + w - 2, y + 3, x + w, y + h - 3, 0xE0202028);
+        g.fill(x, y + 3, x + 2, y + h - 3, selected ? accent : 0xE0202028);
+        g.fill(x + w - 2, y + 3, x + w, y + h - 3, selected ? accent : 0xE0202028);
         g.fill(x + 3, y, x + w - 3, y + 2, selected ? accent : 0xAA777780);
-        g.fill(x + 3, y + h - 2, x + w - 3, y + h, 0xAA171820);
+        g.fill(x + 3, y + h - 2, x + w - 3, y + h, selected ? accent : 0xAA171820);
         if (selected) {
             g.fill(x + 3, y + 3, x + 5, y + h - 3, accent);
             g.fill(x + 5, y + 3, x + w - 5, y + 4, 0x66888888);
@@ -394,10 +398,6 @@ public final class QuestTreeScreen extends Screen {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        // A restrained dark veil preserves contrast for quest cards and labels.
-        g.fill(0, 0, width, height, withAlpha(0xFF080A10, alpha * 82 / 255));
-        g.fill(0, 0, width, 18, withAlpha(0xFF080A10, alpha / 3));
-        g.fill(0, height - 24, width, height, withAlpha(0xFF080A10, alpha / 2));
     }
 
     private void drawProceduralCategoryScene(GuiGraphics g, String category, int alpha) {
@@ -412,8 +412,13 @@ public final class QuestTreeScreen extends Screen {
             case "monster_hunt" -> drawHuntScene(g, alpha, far, mid, ground);
             default -> drawHuntScene(g, alpha, far, mid, ground);
         }
-        g.fill(0, 0, width, 18, withAlpha(0xFF080A10, alpha / 3));
-        g.fill(0, height - 24, width, height, withAlpha(0xFF080A10, alpha / 2));
+    }
+
+    private void drawSceneOverlay(GuiGraphics g) {
+        // Draw one fixed contrast veil after the crossfade to prevent stacked darkening.
+        g.fill(0, 0, width, height, 0x52080A10);
+        g.fill(0, 0, width, 18, 0x55080A10);
+        g.fill(0, height - 24, width, height, 0x66080A10);
     }
 
     private int withAlpha(int color, int alpha) {
@@ -740,6 +745,31 @@ public final class QuestTreeScreen extends Screen {
         g.fill(x + 1, y + 4, x + 2, y + h - 4, 0xFF6D527C);
         g.fill(x + w - 2, y + 4, x + w - 1, y + h - 4, 0xFF302438);
         g.fill(x + 5, y + 4, x + 6, y + h - 4, 0x557F5A91);
+    }
+
+    private void drawCategoryOutlinedText(GuiGraphics g, Component value, int x, int y,
+                                                  int color, int outline, int categoryColor) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(1.08F, 1.08F, 1.0F);
+        g.drawString(font, value, 2, 2, 0x99000000, false);
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = -3; dy <= 3; dy++) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) == 3) {
+                    g.drawString(font, value, dx, dy, categoryColor, false);
+                }
+            }
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                if (dx == 0 && dy == 0) continue;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) == 2 || dx == 0 || dy == 0) {
+                    g.drawString(font, value, dx, dy, outline, false);
+                }
+            }
+        }
+        g.drawString(font, value, 0, 0, color, false);
+        g.pose().popPose();
     }
 
     private void drawOutlinedText(GuiGraphics g, Component value, int x, int y, int color, int outline) {

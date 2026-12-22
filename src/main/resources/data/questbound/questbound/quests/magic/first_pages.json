@@ -1,0 +1,18 @@
+{
+  "title": "Первые страницы",
+  "description": "Сила начинается с первых страниц. Добудь свою первую книгу заклинаний и открой путь к тайным знаниям.",
+  "category": "magic",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "irons_spellbooks:copper_spell_book",
+      "count": 1
+    }
+  ]
+}
