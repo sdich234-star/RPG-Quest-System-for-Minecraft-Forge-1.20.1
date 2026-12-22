@@ -2,14 +2,12 @@
   "title": "Страж последнего измерения",
   "description": "Отыщи древнюю арену и одолей Стража Энда.",
   "category": "legacy",
-  "rarity": "epic",
+  "rarity": "sacred",
   "hidden": false,
   "reward": {
     "ksury": 300
   },
-  "prerequisites": [
-    "questbound:legacy/titan"
-  ],
+  "prerequisites": [],
   "objectives": [
     {
       "type": "minecraft:kill_entity",

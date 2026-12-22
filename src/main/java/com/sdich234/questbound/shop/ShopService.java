@@ -23,6 +23,8 @@ public final class ShopService {
     private static final String MANUAL_REFRESH_COUNT = "shop_manual_refresh_count";
     private static final String MANUAL_REFRESH_ELAPSED = "shop_manual_refresh_elapsed_ticks";
     private static final String PINNED_ITEM = "shop_pinned_item";
+    private static final String SLOT_LOCK_PREFIX = "shop_slot_lock_";
+    public static final int PURCHASE_REPLACEMENT_LOCK_TICKS = 40;
     private static final Random RANDOM = new Random();
 
     private ShopService() {
@@ -58,6 +60,13 @@ public final class ShopService {
             elapsed = 0;
         }
         tag.putInt(ELAPSED, elapsed);
+
+        for (int slot = 0; slot < ShopCatalog.STOCK_SIZE; slot++) {
+            String key = SLOT_LOCK_PREFIX + slot;
+            int remaining = Math.max(0, tag.getInt(key) - 1);
+            if (remaining == 0) tag.remove(key);
+            else tag.putInt(key, remaining);
+        }
 
         int manualElapsed = tag.getInt(MANUAL_REFRESH_ELAPSED) + 1;
         if (manualElapsed >= ShopCatalog.MANUAL_REFRESH_RESET_TICKS) {
@@ -116,6 +125,11 @@ public final class ShopService {
         return id != null && id.toString().equals(data(player).getString(PINNED_ITEM));
     }
 
+    public static int slotLockTicks(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= ShopCatalog.STOCK_SIZE) return 0;
+        return Math.max(0, data(player).getInt(SLOT_LOCK_PREFIX + slot));
+    }
+
     public static List<ResourceLocation> stock(ServerPlayer player) {
         ensureInitialized(player);
         ListTag list = data(player).getList(STOCK, Tag.TAG_STRING);
@@ -162,6 +176,8 @@ public final class ShopService {
         List<ResourceLocation> current = stock(player);
         if (slot < 0 || slot >= current.size()) return false;
 
+        if (slotLockTicks(player, slot) > 0) return false;
+
         ResourceLocation id = current.get(slot);
         ShopCatalog.Entry entry = ShopCatalog.find(id);
         if (entry == null || entry.item() == null) return false;
@@ -180,6 +196,7 @@ public final class ShopService {
             updated.add(StringTag.valueOf(value.toString()));
         }
         tag.put(STOCK, updated);
+        tag.putInt(SLOT_LOCK_PREFIX + slot, PURCHASE_REPLACEMENT_LOCK_TICKS);
         return true;
     }
 }

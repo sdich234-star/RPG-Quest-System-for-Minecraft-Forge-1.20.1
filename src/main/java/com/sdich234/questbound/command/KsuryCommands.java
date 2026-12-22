@@ -33,6 +33,16 @@ public final class KsuryCommands {
                                     context.getSource().sendSuccess(() -> Component.literal(
                                             "Выдано " + amount + " Ксуров игрокам: " + targets.size()), true);
                                     return targets.size();
-                                }))));
+                                }))
+                        .then(Commands.literal("clear")
+                                .executes(context -> {
+                                    Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+                                    for (ServerPlayer target : targets) {
+                                        QuestPlayerData.setKsury(target, 0);
+                                    }
+                                    context.getSource().sendSuccess(() -> Component.literal(
+                                            "Баланс Ксуров обнулён у игроков: " + targets.size()), true);
+                                    return targets.size();
+                                }))))
     }
 }

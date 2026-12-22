@@ -11,16 +11,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
-/** Six-slot dark-fantasy storefront with larger item artwork and paid refresh. */
+/** Six-slot dark-fantasy storefront with rarity-colored frames and safe purchases. */
 public final class ShopScreen extends Screen {
     private static volatile ShopNetwork.ShopSnapshot snapshot;
     private static long snapshotReceivedAt;
     private static int pendingSlot = -1;
     private static boolean refreshPending;
 
-    public ShopScreen() {
-        super(Component.literal("Лавка Ксуров"));
-    }
+    public ShopScreen() { super(Component.literal("Лавка Ксуров")); }
 
     public static void acceptSnapshot(ShopNetwork.ShopSnapshot value) {
         snapshot = value;
@@ -53,29 +51,20 @@ public final class ShopScreen extends Screen {
 
         g.drawString(font, "Баланс: " + data.balance() + " Ксуров", 28, 42, 0xFFE4C8FF);
         List<ShopNetwork.ShopItem> items = data.items();
-        int columns = 3;
         int gap = 10;
-        int cardW = Math.max(100, (width - 72 - gap * 2) / columns);
+        int cardW = Math.max(100, (width - 72 - gap * 2) / 3);
         int cardH = Math.max(142, (height - 208) / 2);
-        int startX = (width - (cardW * columns + gap * 2)) / 2;
+        int startX = (width - (cardW * 3 + gap * 2)) / 2;
         int startY = 62;
+        int elapsedTicks = (int) Math.max(0, (System.currentTimeMillis() - snapshotReceivedAt) / 50L);
 
         for (int i = 0; i < items.size(); i++) {
-            int col = i % columns;
-            int row = i / columns;
+            int col = i % 3, row = i / 3;
             int x = startX + col * (cardW + gap);
             int y = startY + row * (cardH + 8);
-            boolean hovered = mouseX >= x && mouseX <= x + cardW
-                    && mouseY >= y && mouseY <= y + cardH;
+            boolean hovered = mouseX >= x && mouseX <= x + cardW && mouseY >= y && mouseY <= y + cardH;
             ShopNetwork.ShopItem item = items.get(i);
-            drawPanel(g, x, y, cardW, cardH, hovered ? 0xFFC9A5E8 : 0xFF5C5365);
-            if (hovered) {
-                int glow = 0xFFE6C8FF;
-                g.fill(x - 1, y - 1, x + cardW + 1, y + 1, glow);
-                g.fill(x - 1, y + cardH - 1, x + cardW + 1, y + cardH + 1, glow);
-                g.fill(x - 1, y, x + 1, y + cardH, glow);
-                g.fill(x + cardW - 1, y, x + cardW + 1, y + cardH, glow);
-            }
+            drawCardFrame(g, x, y, cardW, cardH, item.rarity(), hovered);
 
             ResourceLocation id = ResourceLocation.tryParse(item.id());
             ItemStack stack = id == null ? ItemStack.EMPTY
@@ -97,54 +86,88 @@ public final class ShopScreen extends Screen {
             g.drawCenteredString(font, trim(name, cardW - 16), 0, 0, 0xFFE8E1EA);
             g.pose().popPose();
 
-            String rarity = rarityName(item.rarity());
             g.pose().pushPose();
             g.pose().translate(x + cardW / 2.0, y + 71, 0);
             g.pose().scale(1.08F, 1.08F, 1.0F);
-            g.drawCenteredString(font, rarity, 0, 0,
-                    rarityColor(item.rarity(), System.currentTimeMillis()));
+            g.drawCenteredString(font, rarityName(item.rarity()), 0, 0, rarityColor(item.rarity(), System.currentTimeMillis()));
             g.pose().popPose();
             g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 91, 0xFFE4C8FF);
 
-            int buyY = y + cardH - 39;
-            int buttonColor = data.balance() >= item.price() ? 0xFF514067 : 0xFF35343A;
-            g.fill(x + 8, buyY, x + cardW - 8, buyY + 18, hovered ? 0xFF70538E : buttonColor);
-            g.drawCenteredString(font, data.balance() >= item.price() ? "Купить" : "Недостаточно",
-                    x + cardW / 2, buyY + 5, data.balance() >= item.price() ? 0xFFFFFFFF : 0xFFAAA4AA);
-            int pinY = y + cardH - 19;
-            g.fill(x + 8, pinY, x + cardW - 8, pinY + 16, item.pinned() ? 0xFF80602E : 0xFF37323E);
-            g.drawCenteredString(font, item.pinned() ? "Закреплён" : "Закрепить",
-                    x + cardW / 2, pinY + 4, item.pinned() ? 0xFFFFE6A3 : 0xFFD8CFE0);
+            boolean locked = item.lockTicks() > elapsedTicks;
+            boolean cannotBuy = locked || data.balance() < item.price() || pendingSlot == i;
+            int buyY = y + cardH - 34;
+            int buttonColor = cannotBuy ? 0x80302E35 : hovered ? 0xFF70538E : 0xFF514067;
+            g.fill(x + 8, buyY, x + cardW - 8, buyY + 20, buttonColor);
+            String buyText = locked ? "Подождите..."
+                    : pendingSlot == i ? "Покупка..."
+                    : data.balance() >= item.price() ? "Купить" : "Недостаточно";
+            g.drawCenteredString(font, buyText, x + cardW / 2, buyY + 6,
+                    cannotBuy ? 0xFF77737C : 0xFFFFFFFF);
+
+            int pinX = x + 7, pinY = y + 7;
+            drawPin(g, pinX, pinY, item.pinned());
+            boolean pinHovered = mouseX >= pinX - 2 && mouseX <= pinX + 16
+                    && mouseY >= pinY - 2 && mouseY <= pinY + 16;
+            if (pinHovered) {
+                String hint = item.pinned() ? "Открепить" : "Закрепить";
+                int tw = font.width(hint) + 12;
+                int tx = Math.min(width - tw - 8, pinX + 19);
+                int ty = pinY + 1;
+                g.fill(tx, ty, tx + tw, ty + 18, 0xF018171E);
+                g.fill(tx, ty, tx + tw, ty + 1, 0xFFE2C58A);
+                g.fill(tx, ty + 17, tx + tw, ty + 18, 0xFFE2C58A);
+                g.fill(tx, ty, tx + 1, ty + 18, 0xFFE2C58A);
+                g.fill(tx + tw - 1, ty, tx + tw, ty + 18, 0xFFE2C58A);
+                g.drawCenteredString(font, hint, tx + tw / 2, ty + 5, 0xFFFFE9B8);
+            }
         }
 
-        int elapsedClientTicks = (int) Math.max(0, (System.currentTimeMillis() - snapshotReceivedAt) / 50L);
-        int autoRemaining = Math.max(0, data.remainingTicks() - elapsedClientTicks);
+        int autoRemaining = Math.max(0, data.remainingTicks() - elapsedTicks);
         int autoSeconds = autoRemaining / 20;
-        String autoTimer = String.format("Автообновление через %02d:%02d",
-                autoSeconds / 60, autoSeconds % 60);
-        g.drawCenteredString(font, autoTimer, width / 2, height - 28, 0xFFD8C9E5);
+        g.drawCenteredString(font, String.format("Автообновление через %02d:%02d",
+                autoSeconds / 60, autoSeconds % 60), width / 2, height - 28, 0xFFD8C9E5);
 
-        int resetRemaining = Math.max(0, data.manualRefreshResetRemainingTicks() - elapsedClientTicks);
-        int resetSeconds = resetRemaining / 20;
-        String resetTimer = String.format("Сброс цены через %02d:%02d",
-                resetSeconds / 120, (resetSeconds / 2) % 60);
-        g.drawCenteredString(font, resetTimer, width / 2, height - 43, 0xFFAAA0B5);
+        int resetSeconds = Math.max(0, data.manualRefreshResetRemainingTicks() - elapsedTicks) / 20;
+        g.drawCenteredString(font, String.format("Сброс цены через %02d:%02d",
+                resetSeconds / 120, (resetSeconds / 2) % 60), width / 2, height - 43, 0xFFAAA0B5);
 
-        int refreshX = width / 2 - 104;
-        int refreshY = height - 68;
+        int refreshX = width / 2 - 104, refreshY = height - 68;
         boolean refreshHovered = mouseX >= refreshX && mouseX <= refreshX + 208
                 && mouseY >= refreshY && mouseY <= refreshY + 20;
         boolean canAffordRefresh = data.balance() >= data.manualRefreshPrice();
         int refreshColor = refreshPending ? 0xFF38313F
                 : refreshHovered ? 0xFF795B98 : canAffordRefresh ? 0xFF514067 : 0xFF35343A;
         g.fill(refreshX, refreshY, refreshX + 208, refreshY + 20, refreshColor);
-        String refreshLabel = refreshPending ? "Обновление..."
-                : "Обновить ассортимент — " + data.manualRefreshPrice() + " Ксуров";
-        g.drawCenteredString(font, refreshLabel, width / 2, refreshY + 6,
-                canAffordRefresh ? 0xFFFFFFFF : 0xFFAAA4AA);
-
+        g.drawCenteredString(font, refreshPending ? "Обновление..."
+                : "Обновить ассортимент — " + data.manualRefreshPrice() + " Ксуров",
+                width / 2, refreshY + 6, canAffordRefresh ? 0xFFFFFFFF : 0xFFAAA4AA);
         g.drawString(font, "Esc — назад", 24, height - 27, 0xFFAAA3B0);
         super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private void drawPin(GuiGraphics g, int x, int y, boolean pinned) {
+        int c = pinned ? 0xFFFFD37A : 0xFFD8D1E0;
+        g.fill(x + 4, y + 1, x + 10, y + 7, c);
+        g.fill(x + 6, y + 6, x + 8, y + 12, c);
+        g.fill(x + 3, y + 11, x + 11, y + 13, c);
+        g.fill(x + 6, y + 12, x + 7, y + 16, c);
+    }
+
+    private void drawCardFrame(GuiGraphics g, int x, int y, int w, int h, String rarity, boolean hovered) {
+        int edge = rarityColor(rarity, System.currentTimeMillis());
+        if (hovered) edge = brighten(edge);
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xE51A1820);
+        g.fill(x + 3, y, x + w - 3, y + 2, edge);
+        g.fill(x + 3, y + h - 2, x + w - 3, y + h, edge);
+        g.fill(x, y + 3, x + 2, y + h - 3, edge);
+        g.fill(x + w - 2, y + 3, x + w, y + h - 3, edge);
+    }
+
+    private int brighten(int color) {
+        int r = Math.min(255, ((color >> 16) & 255) + 45);
+        int g = Math.min(255, ((color >> 8) & 255) + 45);
+        int b = Math.min(255, (color & 255) + 45);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
     private void drawPanel(GuiGraphics g, int x, int y, int w, int h, int accent) {
@@ -161,6 +184,7 @@ public final class ShopScreen extends Screen {
             case "rare" -> "Редкий";
             case "epic" -> "Эпический";
             case "legendary" -> "Легендарный";
+            case "mythical" -> "Мифический";
             default -> "Обычный";
         };
     }
@@ -171,6 +195,7 @@ public final class ShopScreen extends Screen {
             case "rare" -> 0xFF5799E8;
             case "epic" -> 0xFFB36BFF;
             case "legendary" -> (Math.sin(time / 420.0) > 0 ? 0xFFFFD34D : 0xFFFFFF8A);
+            case "mythical" -> 0xFF555A64;
             default -> 0xFFB8B8B8;
         };
     }
@@ -178,18 +203,14 @@ public final class ShopScreen extends Screen {
     private String trim(String value, int maxWidth) {
         if (font.width(value) <= maxWidth) return value;
         String result = value;
-        while (!result.isEmpty() && font.width(result + "…") > maxWidth) {
-            result = result.substring(0, result.length() - 1);
-        }
+        while (!result.isEmpty() && font.width(result + "…") > maxWidth) result = result.substring(0, result.length() - 1);
         return result + "…";
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || snapshot == null) return super.mouseClicked(mouseX, mouseY, button);
-
-        int refreshX = width / 2 - 104;
-        int refreshY = height - 68;
+        int refreshX = width / 2 - 104, refreshY = height - 68;
         if (!refreshPending && mouseX >= refreshX && mouseX <= refreshX + 208
                 && mouseY >= refreshY && mouseY <= refreshY + 20) {
             refreshPending = true;
@@ -200,25 +221,26 @@ public final class ShopScreen extends Screen {
         List<ShopNetwork.ShopItem> items = snapshot.items();
         int gap = 10;
         int cardW = Math.max(100, (width - 72 - gap * 2) / 3);
-        int cardH = Math.max(118, (height - 208) / 2);
+        int cardH = Math.max(142, (height - 208) / 2);
         int startX = (width - (cardW * 3 + gap * 2)) / 2;
         int startY = 62;
+        int elapsedTicks = (int) Math.max(0, (System.currentTimeMillis() - snapshotReceivedAt) / 50L);
         for (int i = 0; i < items.size(); i++) {
-            int col = i % 3;
-            int row = i / 3;
-            int x = startX + col * (cardW + gap);
-            int y = startY + row * (cardH + 8);
-            int buyY = y + cardH - 42;
-            int pinY = y + cardH - 21;
-            if (mouseX >= x + 8 && mouseX <= x + cardW - 8
-                    && mouseY >= buyY && mouseY <= buyY + 18) {
-                pendingSlot = i;
-                ShopNetwork.purchase(i);
+            int col = i % 3, row = i / 3;
+            int x = startX + col * (cardW + gap), y = startY + row * (cardH + 8);
+            ShopNetwork.ShopItem item = items.get(i);
+            int pinX = x + 7, pinY = y + 7;
+            if (mouseX >= pinX - 2 && mouseX <= pinX + 16 && mouseY >= pinY - 2 && mouseY <= pinY + 16) {
+                ShopNetwork.togglePin(i);
                 return true;
             }
-            if (mouseX >= x + 8 && mouseX <= x + cardW - 8
-                    && mouseY >= pinY && mouseY <= pinY + 16) {
-                ShopNetwork.togglePin(i);
+            int buyY = y + cardH - 34;
+            boolean locked = item.lockTicks() > elapsedTicks || pendingSlot == i;
+            if (!locked && snapshot.balance() >= item.price()
+                    && mouseX >= x + 8 && mouseX <= x + cardW - 8
+                    && mouseY >= buyY && mouseY <= buyY + 20) {
+                pendingSlot = i;
+                ShopNetwork.purchase(i);
                 return true;
             }
         }
@@ -234,8 +256,5 @@ public final class ShopScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    @Override public boolean isPauseScreen() { return false; }
 }

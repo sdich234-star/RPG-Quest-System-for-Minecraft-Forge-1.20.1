@@ -72,7 +72,8 @@ public final class QuestTreeScreen extends Screen {
             if (quest.category().equals(selectedCategory)) result.add(quest);
         }
         result.sort(Comparator
-                .comparingInt((QuestNetwork.QuestView quest) -> rarityOrder(quest.rarity()))
+                .comparingInt((QuestNetwork.QuestView quest) -> quest.active() || quest.completed() ? 0 : 1)
+                .thenComparingInt(quest -> rarityOrder(quest.rarity()))
                 .thenComparing(QuestNetwork.QuestView::id));
         return result;
     }

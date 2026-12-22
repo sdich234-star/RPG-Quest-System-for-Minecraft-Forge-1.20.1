@@ -29,11 +29,14 @@ public final class QuestEngine {
                     continue;
                 }
 
-                boolean prerequisitesMet = true;
-                for (ResourceLocation prerequisite : quest.prerequisites()) {
-                    if (!QuestPlayerData.isCompleted(player, prerequisite)) {
-                        prerequisitesMet = false;
-                        break;
+                boolean prerequisitesMet = "legacy".equals(quest.category());
+                if (!prerequisitesMet) {
+                    prerequisitesMet = true;
+                    for (ResourceLocation prerequisite : quest.prerequisites()) {
+                        if (!QuestPlayerData.isCompleted(player, prerequisite)) {
+                            prerequisitesMet = false;
+                            break;
+                        }
                     }
                 }
 
@@ -119,12 +122,8 @@ public final class QuestEngine {
         QuestPlayerData.markCompleted(player, quest.id());
         if (quest.ksuryReward() > 0) {
             QuestPlayerData.addKsury(player, quest.ksuryReward());
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "§6+" + quest.ksuryReward() + " Ксуров §7— " + quest.title()));
-        } else {
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "§aЗадание выполнено: §f" + quest.title()));
         }
+        QuestNetwork.notifyQuestCompleted(player, quest);
 
         Questbound.LOGGER.debug("Player {} completed quest {}",
                 player.getGameProfile().getName(), quest.id());

@@ -1,0 +1,18 @@
+{
+  "title": "Предвестник конца",
+  "description": "Победи Предвестника — чудовище, возвещающее разрушение.",
+  "category": "legacy",
+  "rarity": "sacred",
+  "hidden": false,
+  "reward": {
+    "ksury": 450
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "cataclysm:the_harbinger",
+      "count": 1
+    }
+  ]
+}

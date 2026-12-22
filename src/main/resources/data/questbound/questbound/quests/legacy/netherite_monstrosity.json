@@ -1,0 +1,18 @@
+{
+  "title": "Пепельный колосс",
+  "description": "Одолей Незеритовое чудовище — исполина, чья мощь скрыта в глубинах Нижнего мира.",
+  "category": "legacy",
+  "rarity": "sacred",
+  "hidden": false,
+  "reward": {
+    "ksury": 350
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "cataclysm:netherite_monstrosity",
+      "count": 1
+    }
+  ]
+}

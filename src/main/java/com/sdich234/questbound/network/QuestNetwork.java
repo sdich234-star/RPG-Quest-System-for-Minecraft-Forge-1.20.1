@@ -2,6 +2,7 @@ package com.sdich234.questbound.network;
 
 import com.sdich234.questbound.Questbound;
 import com.sdich234.questbound.client.QuestTreeScreen;
+import com.sdich234.questbound.client.QuestCompletionToast;
 import com.sdich234.questbound.quest.QuestDefinition;
 import com.sdich234.questbound.quest.QuestObjective;
 import com.sdich234.questbound.quest.QuestPlayerData;
@@ -49,6 +50,10 @@ public final class QuestNetwork {
                 TreeSnapshot::encode,
                 TreeSnapshot::decode,
                 TreeSnapshot::handle);
+        CHANNEL.registerMessage(2, CompletionToastPacket.class,
+                CompletionToastPacket::encode,
+                CompletionToastPacket::decode,
+                CompletionToastPacket::handle);
     }
 
     public static void requestTree() {
@@ -57,6 +62,44 @@ public final class QuestNetwork {
 
     public static void sync(ServerPlayer player) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), createSnapshot(player));
+    }
+
+    public static void notifyQuestCompleted(ServerPlayer player, QuestDefinition quest) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new CompletionToastPacket(quest.title(), quest.category(), quest.rarity(), quest.ksuryReward()));
+    }
+
+    private static final class CompletionToastPacket {
+        private final String title;
+        private final String category;
+        private final String rarity;
+        private final int reward;
+
+        private CompletionToastPacket(String title, String category, String rarity, int reward) {
+            this.title = title;
+            this.category = category;
+            this.rarity = rarity;
+            this.reward = reward;
+        }
+
+        private void encode(FriendlyByteBuf buffer) {
+            buffer.writeUtf(title, 256);
+            buffer.writeUtf(category, 64);
+            buffer.writeUtf(rarity, 32);
+            buffer.writeVarInt(Math.max(0, reward));
+        }
+
+        private static CompletionToastPacket decode(FriendlyByteBuf buffer) {
+            return new CompletionToastPacket(buffer.readUtf(256), buffer.readUtf(64),
+                    buffer.readUtf(32), Math.max(0, buffer.readVarInt()));
+        }
+
+        private void handle(Supplier<NetworkEvent.Context> supplier) {
+            NetworkEvent.Context context = supplier.get();
+            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> QuestCompletionToast.show(title, category, rarity, reward)));
+            context.setPacketHandled(true);
+        }
     }
 
     private static TreeSnapshot createSnapshot(ServerPlayer player) {

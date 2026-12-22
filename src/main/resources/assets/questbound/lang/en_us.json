@@ -24,5 +24,6 @@
   "questbound.category.travel": "Travel",
   "questbound.category.crafting": "Crafting",
   "questbound.category.survival": "Survival",
-  "questbound.category.legacy": "Legacy"
+  "questbound.category.legacy": "Fallen",
+  "questbound.rarity.mythical": "Mythical"
 }

@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative shop packets, separate from quest-tree synchronization. */
 public final class ShopNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Questbound.id("shop"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static boolean registered;
@@ -62,7 +62,8 @@ public final class ShopNetwork {
         for (ResourceLocation id : ShopService.stock(player)) {
             ShopCatalog.Entry entry = ShopCatalog.find(id);
             if (entry != null) {
-                items.add(new ShopItem(id.toString(), entry.rarity(), entry.price(), ShopService.isPinned(player, id)));
+                items.add(new ShopItem(id.toString(), entry.rarity(), entry.price(),
+                        ShopService.isPinned(player, id), ShopService.slotLockTicks(player, items.size())));
             }
         }
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
@@ -182,6 +183,7 @@ public final class ShopNetwork {
                 buffer.writeUtf(item.rarity(), 32);
                 buffer.writeVarInt(item.price());
                 buffer.writeBoolean(item.pinned());
+                buffer.writeVarInt(item.lockTicks());
             }
             buffer.writeVarInt(manualRefreshPrice);
             buffer.writeVarInt(manualRefreshResetRemainingTicks);
@@ -197,7 +199,8 @@ public final class ShopNetwork {
             List<ShopItem> items = new ArrayList<>();
             for (int i = 0; i < size; i++) {
                 items.add(new ShopItem(buffer.readUtf(256), buffer.readUtf(32),
-                        Math.max(0, buffer.readVarInt()), buffer.readBoolean()));
+                        Math.max(0, buffer.readVarInt()), buffer.readBoolean(),
+                        Math.max(0, buffer.readVarInt())));
             }
             int manualPrice = Math.max(0, buffer.readVarInt());
             int manualReset = Math.max(0, buffer.readVarInt());
@@ -212,6 +215,6 @@ public final class ShopNetwork {
         }
     }
 
-    public record ShopItem(String id, String rarity, int price, boolean pinned) {
+    public record ShopItem(String id, String rarity, int price, boolean pinned, int lockTicks) {
     }
 }

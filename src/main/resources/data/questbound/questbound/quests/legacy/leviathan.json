@@ -7,9 +7,7 @@
   "reward": {
     "ksury": 500
   },
-  "prerequisites": [
-    "questbound:legacy/ancient_remnant"
-  ],
+  "prerequisites": [],
   "objectives": [
     {
       "type": "minecraft:kill_entity",

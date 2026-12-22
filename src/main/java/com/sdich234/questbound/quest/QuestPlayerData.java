@@ -148,6 +148,10 @@ public final class QuestPlayerData {
         return root(player).getInt(KSURY_KEY);
     }
 
+    public static void setKsury(ServerPlayer player, int amount) {
+        root(player).putInt(KSURY_KEY, Math.max(0, amount));
+    }
+
     public static int addKsury(ServerPlayer player, int amount) {
         CompoundTag data = root(player);
         long updated = (long) data.getInt(KSURY_KEY) + amount;

@@ -29,10 +29,10 @@ public final class ShopCatalog {
             new Entry("mowziesmobs:blowgun", "rare", 100, 8),
             new Entry("mowziesmobs:glowing_jelly", "rare", 80, 9),
             // High-tier vanilla goods are intentionally weighted more generously than before.
-            new Entry("minecraft:diamond", "epic", 140, 12),
-            new Entry("minecraft:totem_of_undying", "epic", 150, 10),
-            new Entry("minecraft:netherite_ingot", "legendary", 230, 8),
-            new Entry("minecraft:enchanted_golden_apple", "legendary", 250, 7)
+            new Entry("minecraft:diamond", "epic", 112, 12),
+            new Entry("minecraft:totem_of_undying", "mythical", 150, 10),
+            new Entry("minecraft:netherite_ingot", "legendary", 184, 8),
+            new Entry("minecraft:enchanted_golden_apple", "legendary", 200, 7)
     );
 
     private ShopCatalog() {
