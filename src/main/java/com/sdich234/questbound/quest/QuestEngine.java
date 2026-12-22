@@ -60,6 +60,12 @@ public final class QuestEngine {
         }
     }
 
+    public static void onTravelDistance(ServerPlayer player, int blocks) {
+        if (blocks > 0) {
+            advance(player, "questbound:travel_distance", new ResourceLocation("minecraft", "player"), blocks);
+        }
+    }
+
     private static void advance(ServerPlayer player, String eventType, ResourceLocation target, int amount) {
         if (target == null || amount <= 0) {
             return;
