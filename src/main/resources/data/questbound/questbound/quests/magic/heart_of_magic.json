@@ -1,0 +1,20 @@
+{
+  "title": "Сердце магии",
+  "description": "Создай сферу улучшения тайной эссенции — сосредоточие магической силы.",
+  "category": "magic",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 250
+  },
+  "prerequisites": [
+    "questbound:magic/essence_of_power"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "irons_spellbooks:arcane_essence_upgrade_orb",
+      "count": 1
+    }
+  ]
+}
