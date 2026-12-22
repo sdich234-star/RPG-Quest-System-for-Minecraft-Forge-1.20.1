@@ -12,11 +12,6 @@
   ],
   "objectives": [
     {
-      "type": "minecraft:craft_item",
-      "target": "irons_spellbooks:arcane_anvil",
-      "count": 1
-    },
-    {
       "type": "questbound:spell_max_level",
       "target": "irons_spellbooks:spell",
       "count": 1
