@@ -1,0 +1,20 @@
+{
+  "title": "Путь скитальца",
+  "description": "Не стой на месте: преодолей ещё 2500 блоков.",
+  "category": "exploration",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 35
+  },
+  "prerequisites": [
+    "questbound:exploration/horizon"
+  ],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 2500
+    }
+  ]
+}
