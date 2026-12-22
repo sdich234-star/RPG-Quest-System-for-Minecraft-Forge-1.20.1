@@ -1,0 +1,18 @@
+{
+  "title": "Кошмарный доспех",
+  "description": "Создай полный Кошмарный комплект брони из Born in Chaos.",
+  "category": "crafting",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:craft_armor_set",
+      "target": "born_in_chaos_v1:nightmare_mantleofthe_night",
+      "count": 1
+    }
+  ]
+}
