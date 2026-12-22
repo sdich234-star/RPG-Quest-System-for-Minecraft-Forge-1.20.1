@@ -1,0 +1,27 @@
+name: Questbound QA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: questbound-qa-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quest-data:
+    name: Validate quest data
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate quest JSON and references
+        run: python tools/qa/questbound_qa.py
