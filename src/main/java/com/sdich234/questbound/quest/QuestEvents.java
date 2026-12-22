@@ -3,6 +3,7 @@ package com.sdich234.questbound.quest;
 import com.sdich234.questbound.Questbound;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ public final class QuestEvents {
                 || !(event.player instanceof ServerPlayer player)) return;
 
         CompoundTag persistent = player.getPersistentData();
-        if (!persistent.contains("questbound", CompoundTag.TAG_COMPOUND)) {
+        if (!persistent.contains("questbound", Tag.TAG_COMPOUND)) {
             persistent.put("questbound", new CompoundTag());
         }
         CompoundTag data = persistent.getCompound("questbound");
