@@ -18,7 +18,7 @@ public final class ShopCatalog {
     public static final int MANUAL_REFRESH_PRICE_STEP = 70;
 
     // Prices are scaled to quest rewards: common 10-30, uncommon 35-60,
-    // rare 70-100, epic 120-160, legendary 200-250 Ksury.
+    // rare 70-100, epic 120-160, legendary 200-250 Ksury. Epic and legendary weights are boosted.
     private static final List<Entry> ENTRIES = List.of(
             new Entry("mowziesmobs:dart", "common", 15, 20),
             new Entry("aquamirae:esca", "common", 20, 18),
@@ -27,7 +27,12 @@ public final class ShopCatalog {
             new Entry("aquamirae:fin", "uncommon", 50, 12),
             new Entry("mowziesmobs:spear", "uncommon", 60, 11),
             new Entry("mowziesmobs:blowgun", "rare", 100, 8),
-            new Entry("mowziesmobs:glowing_jelly", "rare", 80, 9)
+            new Entry("mowziesmobs:glowing_jelly", "rare", 80, 9),
+            // High-tier vanilla goods are intentionally weighted more generously than before.
+            new Entry("minecraft:diamond", "epic", 140, 12),
+            new Entry("minecraft:totem_of_undying", "epic", 150, 10),
+            new Entry("minecraft:netherite_ingot", "legendary", 230, 8),
+            new Entry("minecraft:enchanted_golden_apple", "legendary", 250, 7)
     );
 
     private ShopCatalog() {
