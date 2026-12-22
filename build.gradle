@@ -11,7 +11,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 
 group = 'com.sdich234'
-version = '0.8.0'
+version = '0.8.1'
 archivesBaseName = 'questbound'
 
 java {
