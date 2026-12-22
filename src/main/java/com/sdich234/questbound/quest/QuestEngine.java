@@ -137,27 +137,15 @@ public final class QuestEngine {
             for (String part : parts) if (path.endsWith("_" + part)) piece = part;
             setKey = "born_in_chaos_v1:nightmare_mantleofthe_night";
             eventTarget = setKey;
-        } else if (namespace.equals("cataclysm")) {
-            String[] sets = {"bone_reptile", "cursium", "ignitium"};
-            for (String set : sets) {
-                if (path.startsWith(set + "_")) {
-                    for (String part : parts) if (path.endsWith("_" + part)) piece = part;
-                    setKey = "cataclysm:" + set;
-                    eventTarget = "cataclysm:any_armor_set";
-                    required = set.equals("bone_reptile") ? 2 : 4;
-                    break;
-                }
-            }
-        } else if (namespace.equals("dungeons_and_combat")) {
-            for (String part : parts) {
-                String suffix = "_" + part;
-                if (path.endsWith(suffix) && path.length() > suffix.length()) {
-                    piece = part;
-                    setKey = namespace + ":" + path.substring(0, path.length() - suffix.length());
-                    eventTarget = "dungeons_and_combat:any_armor_set";
-                    break;
-                }
-            }
+        } else if (namespace.equals("cataclysm") && path.startsWith("bone_reptile_")) {
+            for (String part : parts) if (path.endsWith("_" + part)) piece = part;
+            setKey = "cataclysm:bone_reptile";
+            eventTarget = "cataclysm:bone_reptile_armor_set";
+            required = 2;
+        } else if (namespace.equals("dungeons_and_combat") && path.startsWith("netherite_")) {
+            for (String part : parts) if (path.equals("netherite_" + part)) piece = part;
+            setKey = "dungeons_and_combat:netherite";
+            eventTarget = "dungeons_and_combat:netherite_armor_set";
         }
 
         if (piece == null || setKey == null || eventTarget == null) return;
