@@ -1,0 +1,18 @@
+{
+  "title": "Жатва кошмара",
+  "description": "Создай Кошмарную косу — оружие, выкованное из материалов кошмара.",
+  "category": "crafting",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "born_in_chaos_v1:nightmare_scythe",
+      "count": 1
+    }
+  ]
+}
