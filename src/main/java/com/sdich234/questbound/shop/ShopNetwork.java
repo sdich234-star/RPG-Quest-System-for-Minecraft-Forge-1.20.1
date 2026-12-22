@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** Server-authoritative shop packets, separate from quest-tree synchronization. */
 public final class ShopNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Questbound.id("shop"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static boolean registered;
