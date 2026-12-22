@@ -9,6 +9,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -31,6 +32,8 @@ public final class QuestEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !event.side.isServer()
                 || !(event.player instanceof ServerPlayer player)) return;
+
+        trackSmithingArmorCrafting(player);
 
         CompoundTag persistent = player.getPersistentData();
         if (!persistent.contains("questbound", Tag.TAG_COMPOUND)) {
@@ -72,6 +75,74 @@ public final class QuestEvents {
             if (hasMaxLevelSpell(player)) QuestEngine.onSpellMastered(player);
             if (isInsideWizardTower(player)) QuestEngine.onWizardTowerDiscovered(player);
         }
+    }
+
+
+    /**
+     * Forge 1.20.1 has no dedicated smithing-result event. Detect a taken smithing
+     * result by comparing the player's carried/inventory count with the result
+     * preview and requiring the smithing inputs to have changed.
+     */
+    private static void trackSmithingArmorCrafting(ServerPlayer player) {
+        CompoundTag persistent = player.getPersistentData();
+        final String key = "questbound_smithing_armor_tracking";
+        if (!(player.containerMenu instanceof SmithingMenu menu)) {
+            persistent.remove(key);
+            return;
+        }
+
+        CompoundTag state = persistent.getCompound(key);
+        ItemStack result = menu.getSlot(3).getItem();
+        ResourceLocation previousId = ResourceLocation.tryParse(state.getString("result_id"));
+        String inputSignature = smithingInputSignature(menu);
+        boolean inputsChanged = state.contains("input_signature")
+                && !inputSignature.equals(state.getString("input_signature"));
+
+        if (previousId != null && inputsChanged) {
+            var previousItem = ForgeRegistries.ITEMS.getValue(previousId);
+            if (previousItem != null) {
+                int currentCount = countItemIncludingCarried(player, previousItem);
+                if (currentCount > state.getInt("result_count")) {
+                    QuestEngine.onCraftedArmorPiece(player, previousId);
+                }
+            }
+        }
+
+        ResourceLocation currentId = result.isEmpty()
+                ? null : ForgeRegistries.ITEMS.getKey(result.getItem());
+        if (currentId == null) {
+            state.putString("result_id", "");
+            state.putInt("result_count", 0);
+        } else {
+            var currentItem = result.getItem();
+            state.putString("result_id", currentId.toString());
+            state.putInt("result_count", countItemIncludingCarried(player, currentItem));
+        }
+        state.putString("input_signature", inputSignature);
+        persistent.put(key, state);
+    }
+
+    private static String smithingInputSignature(SmithingMenu menu) {
+        StringBuilder signature = new StringBuilder();
+        for (int slot = 0; slot < 3; slot++) {
+            ItemStack stack = menu.getSlot(slot).getItem();
+            ResourceLocation id = stack.isEmpty() ? null : ForgeRegistries.ITEMS.getKey(stack.getItem());
+            signature.append(id == null ? "empty" : id.toString())
+                    .append('*').append(stack.getCount()).append('|');
+            if (stack.hasTag()) signature.append(stack.getTag());
+            signature.append(';');
+        }
+        return signature.toString();
+    }
+
+    private static int countItemIncludingCarried(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int count = 0;
+        for (ItemStack stack : player.getInventory().items) if (stack.is(item)) count += stack.getCount();
+        for (ItemStack stack : player.getInventory().armor) if (stack.is(item)) count += stack.getCount();
+        for (ItemStack stack : player.getInventory().offhand) if (stack.is(item)) count += stack.getCount();
+        ItemStack carried = player.containerMenu.getCarried();
+        if (carried.is(item)) count += carried.getCount();
+        return count;
     }
 
     private static boolean isInsideWizardTower(ServerPlayer player) {
