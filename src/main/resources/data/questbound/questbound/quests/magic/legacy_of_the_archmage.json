@@ -1,5 +1,5 @@
 {
-  "title": "Наследие архимага",
+  "title": "Великий маг",
   "description": "Собери знания и редкие материалы, чтобы создать древний кодекс — книгу, хранящую силу высшей магии.",
   "category": "magic",
   "rarity": "legendary",
@@ -8,7 +8,7 @@
     "ksury": 260
   },
   "prerequisites": [
-    "questbound:magic/echo_of_ancient_power"
+    "questbound:magic/art_of_enchantment"
   ],
   "objectives": [
     {
