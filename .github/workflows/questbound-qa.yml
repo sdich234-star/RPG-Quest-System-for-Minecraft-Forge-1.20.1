@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: questbound-qa-\${{ github.ref }}
+  group: questbound-qa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
