@@ -1,6 +1,6 @@
 {
-  "title": "Первая кровь",
-  "description": "Докажи, что ночные твари не смогут застать тебя врасплох. Убей пять зомби.",
+  "title": "Убить 5 зомби",
+  "description": "Уничтожь пять зомби.",
   "category": "monster_hunt",
   "rarity": "common",
   "hidden": false,
