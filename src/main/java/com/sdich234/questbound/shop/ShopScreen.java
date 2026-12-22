@@ -18,11 +18,13 @@ public final class ShopScreen extends Screen {
     private static long snapshotReceivedAt;
     private static int pendingSlot = -1;
     private static boolean refreshPending;
+    private static String notice = "";
 
     public ShopScreen() { super(Component.literal("Лавка Ксуров")); }
 
     public static void acceptSnapshot(ShopNetwork.ShopSnapshot value) {
         snapshot = value;
+        notice = value.notice();
         snapshotReceivedAt = System.currentTimeMillis();
         pendingSlot = -1;
         refreshPending = false;
@@ -133,6 +135,10 @@ public final class ShopScreen extends Screen {
                 resetSeconds / 120, (resetSeconds / 2) % 60), width / 2, height - 43, 0xFFAAA0B5);
 
         int refreshX = width / 2 - 104, refreshY = height - 68;
+        if (!notice.isBlank()) {
+            int noticeColor = notice.startsWith("Недостаточно") ? 0xFFFF7777 : 0xFF9BE0A1;
+            g.drawCenteredString(font, notice, width / 2, refreshY - 14, noticeColor);
+        }
         boolean refreshHovered = mouseX >= refreshX && mouseX <= refreshX + 208
                 && mouseY >= refreshY && mouseY <= refreshY + 20;
         boolean canAffordRefresh = data.balance() >= data.manualRefreshPrice();
