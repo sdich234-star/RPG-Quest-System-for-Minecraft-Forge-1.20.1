@@ -29,7 +29,7 @@ public final class QuestEngine {
                     continue;
                 }
 
-                boolean prerequisitesMet = "legacy".equals(quest.category());
+                boolean prerequisitesMet = quest.prerequisites().isEmpty();
                 if (!prerequisitesMet) {
                     prerequisitesMet = true;
                     for (ResourceLocation prerequisite : quest.prerequisites()) {
