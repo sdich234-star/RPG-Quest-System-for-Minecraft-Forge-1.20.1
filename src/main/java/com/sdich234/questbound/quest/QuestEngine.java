@@ -70,6 +70,10 @@ public final class QuestEngine {
         }
     }
 
+    public static void onSpellMastered(ServerPlayer player) {
+        advance(player, "questbound:spell_max_level", new ResourceLocation("irons_spellbooks", "spell"), 1);
+    }
+
     private static void advance(ServerPlayer player, String eventType, ResourceLocation target, int amount) {
         if (target == null || amount <= 0) {
             return;

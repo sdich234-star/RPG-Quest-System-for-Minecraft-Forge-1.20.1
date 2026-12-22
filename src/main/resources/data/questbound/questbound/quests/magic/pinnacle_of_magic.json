@@ -1,6 +1,6 @@
 {
   "title": "Вершина магического искусства",
-  "description": "Достигни вершины магического ремесла: создай Арканную наковальню и добудь легендарные чернила для сильнейших свитков.",
+  "description": "Достигни вершины магического ремесла: создай Арканную наковальню и доведи любое заклинание до предельного уровня.",
   "category": "magic",
   "rarity": "legendary",
   "hidden": false,
@@ -17,8 +17,8 @@
       "count": 1
     },
     {
-      "type": "minecraft:collect_item",
-      "target": "irons_spellbooks:legendary_ink",
+      "type": "questbound:spell_max_level",
+      "target": "irons_spellbooks:spell",
       "count": 1
     }
   ]
