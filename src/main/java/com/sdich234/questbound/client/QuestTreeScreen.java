@@ -72,7 +72,7 @@ public final class QuestTreeScreen extends Screen {
             if (quest.category().equals(selectedCategory)) result.add(quest);
         }
         result.sort(Comparator
-                .comparingInt((QuestNetwork.QuestView quest) -> quest.active() || quest.completed() ? 0 : 1)
+                .comparingInt((QuestNetwork.QuestView quest) -> quest.completed() ? 2 : quest.active() ? 0 : 1)
                 .thenComparingInt(quest -> rarityOrder(quest.rarity()))
                 .thenComparing(QuestNetwork.QuestView::id));
         return result;
@@ -188,11 +188,12 @@ public final class QuestTreeScreen extends Screen {
                 graphics.fill(cardX + 2, y + 2, cardX + cardW - 2, y + cardH - 2,
                         selected ? 0xFF3B3027 : 0xFF211F20);
                 drawCategoryFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
+                if (quest.completed()) graphics.fill(cardX + 3, y + 3, cardX + cardW - 3, y + cardH - 3, 0x99000000);
                 if (!quest.active() && !quest.completed()) {
                     drawLockedCardOverlay(graphics, cardX, y, cardW, cardH);
                 }
                 drawOutlinedText(graphics, Component.literal(trim(quest.title(), cardW - 42)),
-                        cardX + 22, y + 8, quest.completed() ? 0xFF9BC58D : TEXT,
+                        cardX + 22, y + 8, quest.completed() ? 0xFF9A9A9A : TEXT,
                         0xFF151219, 1.04F);
                 String state = quest.completed()
                         ? Component.translatable("screen.questbound.completed").getString()
@@ -200,9 +201,9 @@ public final class QuestTreeScreen extends Screen {
                         ? Component.translatable("screen.questbound.active").getString()
                         : Component.translatable("screen.questbound.locked").getString();
                 graphics.drawString(font, state, cardX + 22, y + 25,
-                        quest.completed() ? 0xFF9BC58D : MUTED, false);
+                        quest.completed() ? 0xFF929292 : MUTED, false);
                 String rarityLabel = Component.translatable("questbound.rarity." + quest.rarity()).getString();
-                graphics.drawString(font, rarityLabel, cardX + 22, y + 42, rarityColor(quest.rarity(), System.currentTimeMillis()), false);
+                graphics.drawString(font, rarityLabel, cardX + 22, y + 42, quest.completed() ? darken(rarityColor(quest.rarity(), System.currentTimeMillis()), 105) : rarityColor(quest.rarity(), System.currentTimeMillis()), false);
             }
             graphics.disableScissor();
         }
@@ -287,8 +288,14 @@ public final class QuestTreeScreen extends Screen {
         }
 
         String reward = Component.translatable("screen.questbound.reward", selected.reward()).getString();
-        drawKsuryIcon(graphics, textX, height - 49, 1);
-        graphics.drawString(font, reward, textX + 14, height - 48, PURPLE, false);
+        int rewardX = 16, rewardY = height - 58, rewardW = 232, rewardH = 36;
+        graphics.fill(rewardX + 2, rewardY + 2, rewardX + rewardW - 2, rewardY + rewardH - 2, 0xF018121F);
+        graphics.fill(rewardX + 3, rewardY, rewardX + rewardW - 3, rewardY + 2, 0xFF9B6BC0);
+        graphics.fill(rewardX + 3, rewardY + rewardH - 2, rewardX + rewardW - 3, rewardY + rewardH, 0xFF4A355D);
+        graphics.fill(rewardX, rewardY + 3, rewardX + 2, rewardY + rewardH - 3, 0xFF9B6BC0);
+        graphics.fill(rewardX + rewardW - 2, rewardY + 3, rewardX + rewardW, rewardY + rewardH - 3, 0xFF4A355D);
+        drawKsuryIcon(graphics, rewardX + 9, rewardY + 13, 1);
+        graphics.drawString(font, reward, rewardX + 25, rewardY + 14, 0xFFE4C8FF, false);
     }
 
 
@@ -361,7 +368,6 @@ public final class QuestTreeScreen extends Screen {
         g.fill(x + 3, y, x + w - 3, y + 2, selected ? accent : 0xAA777780);
         g.fill(x + 3, y + h - 2, x + w - 3, y + h, selected ? accent : 0xAA171820);
         if (selected) {
-            g.fill(x + 3, y + 3, x + 5, y + h - 3, accent);
             g.fill(x + 5, y + 3, x + w - 5, y + 4, 0x66888888);
         }
     }
