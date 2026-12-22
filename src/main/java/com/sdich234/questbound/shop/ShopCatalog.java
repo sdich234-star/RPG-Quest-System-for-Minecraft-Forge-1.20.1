@@ -54,7 +54,14 @@ public final class ShopCatalog {
 
             // Farmer's Delight: practical supplies and crafted materials.
             new Entry("farmersdelight:straw", "common", 12, 16),
-            new Entry("farmersdelight:canvas", "uncommon", 36, 10)
+            new Entry("farmersdelight:canvas", "uncommon", 36, 10),
+
+            // Saint's Dragons: dragon scales, trophies and rare crafting relics.
+            new Entry("saintsdragons:cindervane_scale", "common", 28, 16),
+            new Entry("saintsdragons:raevyx_wingtalon", "uncommon", 58, 12),
+            new Entry("saintsdragons:ancient_dragonite_fragment", "rare", 95, 8),
+            new Entry("saintsdragons:ignivorus_heart", "epic", 158, 6),
+            new Entry("saintsdragons:draconic_codex", "legendary", 248, 4)
     );
 
     private ShopCatalog() {
