@@ -1,0 +1,20 @@
+{
+  "title": "Искусство зачарования",
+  "description": "Создай Арканную наковальню — инструмент для работы с высшей магией.",
+  "category": "magic",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 400
+  },
+  "prerequisites": [
+    "questbound:magic/heart_of_magic"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "irons_spellbooks:arcane_anvil",
+      "count": 1
+    }
+  ]
+}
