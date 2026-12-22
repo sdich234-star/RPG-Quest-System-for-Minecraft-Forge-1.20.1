@@ -55,6 +55,10 @@ public final class QuestNetwork {
         CHANNEL.sendToServer(new RequestTree());
     }
 
+    public static void sync(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), createSnapshot(player));
+    }
+
     private static TreeSnapshot createSnapshot(ServerPlayer player) {
         List<QuestView> quests = new ArrayList<>();
         for (QuestDefinition quest : QuestRegistry.all()) {
