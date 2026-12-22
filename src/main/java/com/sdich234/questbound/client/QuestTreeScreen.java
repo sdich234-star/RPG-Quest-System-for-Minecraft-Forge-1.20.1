@@ -179,6 +179,9 @@ public final class QuestTreeScreen extends Screen {
                 if (selected) background = 0xFF59432B;
                 drawDungeonPanel(graphics, cardX, y, cardW, cardH, selectedCategory, selected);
                 drawCategoryFrame(graphics, cardX, y, cardW, cardH, selectedCategory);
+                if (!quest.active() && !quest.completed()) {
+                    drawLockedCardOverlay(graphics, cardX, y, cardW, cardH);
+                }
                 graphics.fill(cardX + 3, y + 9, cardX + 5, y + cardH - 9,
                         categoryAccent(selectedCategory));
 
@@ -281,6 +284,55 @@ public final class QuestTreeScreen extends Screen {
         graphics.drawString(font, reward, textX + 14, height - 48, PURPLE, false);
     }
 
+
+    /**
+     * Darkens only the card interior and draws a bright iron lock with four
+     * short chain runs. The rarity/category frame is deliberately left untouched.
+     */
+    private void drawLockedCardOverlay(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xB9000000);
+
+        int cx = x + w / 2;
+        int cy = y + h / 2;
+        int chainDark = 0xFF17191E;
+        int chainMetal = 0xFF9BA1AA;
+        int chainLight = 0xFFD8DCE1;
+
+        // Four chain runs radiating from the lock to the card edges.
+        for (int px = x + 7; px < cx - 11; px += 7) {
+            g.fill(px, cy - 2, px + 5, cy + 2, chainDark);
+            g.fill(px + 1, cy - 1, px + 4, cy + 1, chainMetal);
+            g.fill(px + 1, cy - 1, px + 3, cy, chainLight);
+        }
+        for (int px = cx + 11; px < x + w - 7; px += 7) {
+            g.fill(px, cy - 2, px + 5, cy + 2, chainDark);
+            g.fill(px + 1, cy - 1, px + 4, cy + 1, chainMetal);
+            g.fill(px + 1, cy - 1, px + 3, cy, chainLight);
+        }
+        for (int py = y + 6; py < cy - 12; py += 6) {
+            g.fill(cx - 2, py, cx + 2, py + 4, chainDark);
+            g.fill(cx - 1, py + 1, cx + 1, py + 3, chainMetal);
+            g.fill(cx - 1, py + 1, cx, py + 2, chainLight);
+        }
+        for (int py = cy + 12; py < y + h - 6; py += 6) {
+            g.fill(cx - 2, py, cx + 2, py + 4, chainDark);
+            g.fill(cx - 1, py + 1, cx + 1, py + 3, chainMetal);
+            g.fill(cx - 1, py + 1, cx, py + 2, chainLight);
+        }
+
+        // Shackle, bevelled lock body, keyhole and metal highlights.
+        g.fill(cx - 7, cy - 12, cx + 7, cy - 2, 0xFF101216);
+        g.fill(cx - 5, cy - 11, cx - 3, cy - 3, 0xFFC5CBD2);
+        g.fill(cx + 3, cy - 11, cx + 5, cy - 3, 0xFF555D68);
+        g.fill(cx - 4, cy - 10, cx + 4, cy - 4, 0xFF737D89);
+        g.fill(cx - 9, cy - 3, cx + 9, cy + 10, 0xFF111318);
+        g.fill(cx - 7, cy - 2, cx + 7, cy + 8, 0xFF69727D);
+        g.fill(cx - 6, cy - 2, cx + 5, cy, 0xFFD9DEE5);
+        g.fill(cx + 5, cy, cx + 7, cy + 7, 0xFF343A43);
+        g.fill(cx - 1, cy + 1, cx + 2, cy + 5, 0xFF171A20);
+        g.fill(cx - 2, cy + 2, cx + 3, cy + 4, 0xFF171A20);
+        g.fill(cx - 1, cy + 6, cx + 2, cy + 7, 0xFF252A31);
+    }
 
     private void updateScrollAnimation() {
         double difference = targetScrollOffset - scrollOffset;
