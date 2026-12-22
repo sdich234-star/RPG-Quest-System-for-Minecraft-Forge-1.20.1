@@ -3,6 +3,7 @@ package com.sdich234.questbound.quest;
 import com.sdich234.questbound.Questbound;
 import com.sdich234.questbound.network.QuestNetwork;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -118,6 +119,62 @@ public final class QuestEngine {
     public static void onItemCrafted(ServerPlayer player, ResourceLocation itemId, int count) {
         if (count > 0) {
             advance(player, "minecraft:craft_item", itemId, count);
+        }
+    }
+
+    /** Tracks genuinely crafted pieces and advances set-crafting objectives only after one complete set exists. */
+    public static void onCraftedArmorPiece(ServerPlayer player, ResourceLocation itemId) {
+        if (itemId == null) return;
+        String namespace = itemId.getNamespace();
+        String path = itemId.getPath();
+        String[] parts = {"helmet", "chestplate", "leggings", "boots"};
+        String piece = null;
+        String eventTarget = null;
+        String setKey = null;
+        int required = 4;
+
+        if (namespace.equals("born_in_chaos_v1") && path.startsWith("nightmare_mantleofthe_night_")) {
+            for (String part : parts) if (path.endsWith("_" + part)) piece = part;
+            setKey = "born_in_chaos_v1:nightmare_mantleofthe_night";
+            eventTarget = setKey;
+        } else if (namespace.equals("cataclysm")) {
+            String[] sets = {"bone_reptile", "cursium", "ignitium"};
+            for (String set : sets) {
+                if (path.startsWith(set + "_")) {
+                    for (String part : parts) if (path.endsWith("_" + part)) piece = part;
+                    setKey = "cataclysm:" + set;
+                    eventTarget = "cataclysm:any_armor_set";
+                    required = set.equals("bone_reptile") ? 2 : 4;
+                    break;
+                }
+            }
+        } else if (namespace.equals("dungeons_and_combat")) {
+            for (String part : parts) {
+                String suffix = "_" + part;
+                if (path.endsWith(suffix) && path.length() > suffix.length()) {
+                    piece = part;
+                    setKey = namespace + ":" + path.substring(0, path.length() - suffix.length());
+                    eventTarget = "dungeons_and_combat:any_armor_set";
+                    break;
+                }
+            }
+        }
+
+        if (piece == null || setKey == null || eventTarget == null) return;
+        CompoundTag root = player.getPersistentData();
+        if (!root.contains("questbound_crafted_armor_sets")) {
+            root.put("questbound_crafted_armor_sets", new CompoundTag());
+        }
+        CompoundTag sets = root.getCompound("questbound_crafted_armor_sets");
+        CompoundTag progress = sets.getCompound(setKey);
+        progress.putBoolean(piece, true);
+        sets.put(setKey, progress);
+
+        boolean complete = progress.getBoolean("helmet") && progress.getBoolean("chestplate");
+        if (required == 4) complete = complete && progress.getBoolean("leggings") && progress.getBoolean("boots");
+        if (complete) {
+            ResourceLocation target = ResourceLocation.tryParse(eventTarget);
+            if (target != null) advance(player, "questbound:craft_armor_set", target, 1);
         }
     }
 
