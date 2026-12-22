@@ -179,6 +179,7 @@ public final class QuestEvents {
         ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(crafted.getItem());
         if (itemId != null) {
             QuestEngine.onItemCrafted(player, itemId, crafted.getCount());
+            QuestEngine.onCraftedArmorPiece(player, itemId);
         }
     }
 }
