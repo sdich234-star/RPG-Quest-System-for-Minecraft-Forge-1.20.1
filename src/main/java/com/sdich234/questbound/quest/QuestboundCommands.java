@@ -1,21 +1,32 @@
 package com.sdich234.questbound.quest;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import com.sdich234.questbound.network.QuestNetwork;
+
+import java.util.Collection;
 
 /**
- * Small administrative/player-facing commands for testing the quest engine.
+ * Questbound commands.
  *
+ * Player information:
  * /questbound balance
  * /questbound progress
+ *
+ * Operator-only administration:
+ * /questbound ksur clear <targets>
+ * /questbound ksur add <targets> <amount>
+ * /questbound quest <targets> clear
  */
 @Mod.EventBusSubscriber(modid = "questbound", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QuestboundCommands {
@@ -28,7 +39,48 @@ public final class QuestboundCommands {
                 .then(Commands.literal("balance")
                         .executes(context -> showBalance(context.getSource())))
                 .then(Commands.literal("progress")
-                        .executes(context -> showProgress(context.getSource())));
+                        .executes(context -> showProgress(context.getSource())))
+                .then(Commands.literal("ksur")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("clear")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(context -> {
+                                            Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+                                            for (ServerPlayer target : targets) {
+                                                QuestPlayerData.setKsury(target, 0);
+                                            }
+                                            context.getSource().sendSuccess(() -> Component.literal(
+                                                    "Баланс Ксуров обнулён у игроков: " + targets.size()), true);
+                                            return targets.size();
+                                        })))
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                                .executes(context -> {
+                                                    Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+                                                    int amount = IntegerArgumentType.getInteger(context, "amount");
+                                                    for (ServerPlayer target : targets) {
+                                                        QuestPlayerData.addKsury(target, amount);
+                                                    }
+                                                    context.getSource().sendSuccess(() -> Component.literal(
+                                                            "Выдано " + amount + " Ксуров игрокам: " + targets.size()), true);
+                                                    return targets.size();
+                                                })))))
+                .then(Commands.literal("quest")
+                        .then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("clear")
+                                        .requires(source -> source.hasPermission(2))
+                                        .executes(context -> {
+                                            Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+                                            for (ServerPlayer target : targets) {
+                                                QuestPlayerData.clearQuestProgress(target);
+                                                QuestEngine.refreshAvailableQuests(target);
+                                                QuestNetwork.sync(target);
+                                            }
+                                            context.getSource().sendSuccess(() -> Component.literal(
+                                                    "Прогресс квестов сброшен у игроков: " + targets.size()), true);
+                                            return targets.size();
+                                        }))));
 
         event.getDispatcher().register(root);
     }

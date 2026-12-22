@@ -1,0 +1,20 @@
+{
+  "title": "Слеза призрака",
+  "description": "Добудь слёзы гастов для редких рецептов.",
+  "category": "magic",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 55
+  },
+  "prerequisites": [
+    "questbound:magic/update_magic_uncommon_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:ghast_tear",
+      "count": 4
+    }
+  ]
+}

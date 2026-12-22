@@ -1,0 +1,20 @@
+{
+  "title": "Последний дракон",
+  "description": "Заверши охоту на величайшего обитателя Края.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 180
+  },
+  "prerequisites": [
+    "questbound:monster_hunt/update_monster_hunt_epic_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:ender_dragon",
+      "count": 1
+    }
+  ]
+}

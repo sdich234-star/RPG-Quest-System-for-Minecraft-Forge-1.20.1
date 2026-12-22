@@ -1,0 +1,20 @@
+{
+  "title": "Дальняя дорога",
+  "description": "Пройди 1400 блоков и открой новые места.",
+  "category": "exploration",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [
+    "questbound:exploration/update_exploration_common_03"
+  ],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 1400
+    }
+  ]
+}

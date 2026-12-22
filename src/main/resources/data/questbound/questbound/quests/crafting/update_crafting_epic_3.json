@@ -1,0 +1,20 @@
+{
+  "title": "Мастерская броня",
+  "description": "Создай алмазные поножи.",
+  "category": "crafting",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:crafting/update_crafting_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_leggings",
+      "count": 1
+    }
+  ]
+}

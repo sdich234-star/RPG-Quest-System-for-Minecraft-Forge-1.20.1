@@ -1,0 +1,20 @@
+{
+  "title": "Страж океанской гробницы",
+  "description": "Победи древнего стража затонувшего храма.",
+  "category": "legacy",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:legacy/update_legacy_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:elder_guardian",
+      "count": 1
+    }
+  ]
+}

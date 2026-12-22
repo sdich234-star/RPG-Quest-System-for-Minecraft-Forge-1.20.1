@@ -1,0 +1,20 @@
+{
+  "title": "Проклятие крепости",
+  "description": "Победи иссушённых скелетов в старой крепости.",
+  "category": "legacy",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:legacy/update_legacy_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:wither_skeleton",
+      "count": 10
+    }
+  ]
+}

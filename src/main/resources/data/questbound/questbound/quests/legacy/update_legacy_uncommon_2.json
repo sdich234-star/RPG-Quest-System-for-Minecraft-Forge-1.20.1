@@ -1,0 +1,20 @@
+{
+  "title": "Осколки древней печати",
+  "description": "Собери обсидиан для древнего ритуала.",
+  "category": "legacy",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [
+    "questbound:legacy/update_legacy_common_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:obsidian",
+      "count": 16
+    }
+  ]
+}

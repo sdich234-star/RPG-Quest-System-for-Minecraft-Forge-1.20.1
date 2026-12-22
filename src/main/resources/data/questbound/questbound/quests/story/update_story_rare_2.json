@@ -1,0 +1,20 @@
+{
+  "title": "Путь вперёд",
+  "description": "Преодолей долгий путь в поисках новых земель.",
+  "category": "story",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 55
+  },
+  "prerequisites": [
+    "questbound:story/update_story_uncommon_03"
+  ],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 1800
+    }
+  ]
+}

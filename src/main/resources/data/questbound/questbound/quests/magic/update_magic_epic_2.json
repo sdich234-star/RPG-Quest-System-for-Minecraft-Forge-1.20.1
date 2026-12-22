@@ -1,0 +1,20 @@
+{
+  "title": "Чёрный обсидиан",
+  "description": "Собери обсидиан для защиты от магии огня.",
+  "category": "magic",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:magic/update_magic_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:obsidian",
+      "count": 32
+    }
+  ]
+}

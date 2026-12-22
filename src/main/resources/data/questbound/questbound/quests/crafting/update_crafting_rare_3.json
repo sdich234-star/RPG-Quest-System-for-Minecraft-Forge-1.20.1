@@ -1,0 +1,20 @@
+{
+  "title": "Точный выстрел",
+  "description": "Создай арбалет для сложных охот.",
+  "category": "crafting",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 55
+  },
+  "prerequisites": [
+    "questbound:crafting/update_crafting_uncommon_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:crossbow",
+      "count": 1
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.sdich234.questbound.shop;
 
 import com.sdich234.questbound.client.QuestTreeScreen;
 import net.minecraft.client.Minecraft;
+import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -146,11 +147,43 @@ public final class ShopScreen extends Screen {
     }
 
     private void drawPin(GuiGraphics g, int x, int y, boolean pinned) {
-        int c = pinned ? 0xFFFFD37A : 0xFFD8D1E0;
-        g.fill(x + 4, y + 1, x + 10, y + 7, c);
-        g.fill(x + 6, y + 6, x + 8, y + 12, c);
-        g.fill(x + 3, y + 11, x + 11, y + 13, c);
-        g.fill(x + 6, y + 12, x + 7, y + 16, c);
+        int outline = 0xFF17151B;
+        int metal = pinned ? 0xFFE0A947 : 0xFFB8C0CC;
+        int shade = pinned ? 0xFF8A5728 : 0xFF626D7B;
+        int highlight = pinned ? 0xFFFFE6A1 : 0xFFF0F4FA;
+
+        // A shaded, angled metal thumbtack with a rounded head, narrow shaft and pointed tip.
+        g.pose().pushPose();
+        g.pose().translate(x + 8.0F, y + 8.0F, 0.0F);
+        g.pose().mulPose(Axis.ZP.rotationDegrees(34.0F));
+
+        // Dark silhouette and soft offset shadow.
+        g.fill(-4, -8, 4, -2, outline);
+        g.fill(-3, -2, 3, 5, outline);
+        g.fill(-2, 5, 2, 9, outline);
+        g.fill(-3, -7, 3, -3, shade);
+        g.fill(-2, -2, 2, 5, shade);
+        g.fill(-1, 5, 1, 8, shade);
+
+        // Head bevels and reflective face.
+        g.fill(-3, -7, 3, -3, metal);
+        g.fill(-2, -8, 2, -7, highlight);
+        g.fill(-4, -5, -3, -3, shade);
+        g.fill(3, -5, 4, -3, shade);
+        g.fill(-2, -6, 1, -4, highlight);
+        g.fill(1, -4, 3, -3, shade);
+
+        // Narrow shaft with a bright edge and a sharpened point.
+        g.fill(-2, -2, 2, 5, metal);
+        g.fill(-2, -1, -1, 4, highlight);
+        g.fill(1, 0, 2, 5, shade);
+        g.fill(-1, 5, 1, 8, metal);
+        g.fill(-1, 7, 0, 9, highlight);
+        g.pose().popPose();
+
+        if (pinned) {
+            g.fill(x + 5, y + 1, x + 11, y + 2, 0x66FFE5A1);
+        }
     }
 
     private void drawCardFrame(GuiGraphics g, int x, int y, int w, int h, String rarity, boolean hovered) {

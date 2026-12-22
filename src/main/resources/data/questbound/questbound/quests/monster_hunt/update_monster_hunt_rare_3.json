@@ -1,0 +1,20 @@
+{
+  "title": "Паучья стая",
+  "description": "Уничтожь стаю пещерных пауков.",
+  "category": "monster_hunt",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 55
+  },
+  "prerequisites": [
+    "questbound:monster_hunt/update_monster_hunt_uncommon_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:cave_spider",
+      "count": 14
+    }
+  ]
+}

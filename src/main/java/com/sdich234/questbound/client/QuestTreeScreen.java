@@ -46,7 +46,8 @@ public final class QuestTreeScreen extends Screen {
     private String selectedCategory = "story";
     private String previousCategory = "story";
     private String selectedQuestId;
-    private int scrollOffset;
+    private double scrollOffset;
+    private double targetScrollOffset;
     private long categoryChangedAt = System.currentTimeMillis();
 
     public QuestTreeScreen() {
@@ -161,15 +162,18 @@ public final class QuestTreeScreen extends Screen {
                     centerX + centerW / 2, centerY + 58, MUTED);
         } else {
             int listTop = centerY + 34;
+            int listBottom = Math.max(listTop + 1, height - 34);
             int cardX = centerX + 12;
             int cardW = centerW - 24;
             int cardH = 58;
             int stride = 74;
 
+            updateScrollAnimation();
+            graphics.enableScissor(cardX, listTop, cardX + cardW, listBottom);
             for (int i = 0; i < quests.size(); i++) {
                 QuestNetwork.QuestView quest = quests.get(i);
-                int y = listTop + i * stride - scrollOffset;
-                if (y + cardH < listTop || y > height - 28) continue;
+                int y = listTop + i * stride - (int) Math.round(scrollOffset);
+                if (y + cardH < listTop || y > listBottom) continue;
 
                 boolean selected = quest.id().equals(selectedQuestId);
                 int background = quest.completed() ? 0xFF28352A
@@ -192,6 +196,7 @@ public final class QuestTreeScreen extends Screen {
                 String rarityLabel = Component.translatable("questbound.rarity." + quest.rarity()).getString();
                 graphics.drawString(font, rarityLabel, cardX + 22, y + 42, rarityColor(quest.rarity(), System.currentTimeMillis()), false);
             }
+            graphics.disableScissor();
         }
 
         renderDetails(graphics, snapshot, detailsX, centerY, detailsW);
@@ -278,6 +283,15 @@ public final class QuestTreeScreen extends Screen {
         graphics.drawString(font, reward, textX + 14, height - 48, PURPLE, false);
     }
 
+
+    private void updateScrollAnimation() {
+        double difference = targetScrollOffset - scrollOffset;
+        if (Math.abs(difference) < 0.12) {
+            scrollOffset = targetScrollOffset;
+        } else {
+            scrollOffset += difference * 0.28;
+        }
+    }
 
     private int rarityColor(String rarity, long time) {
         return switch (rarity) {
@@ -767,6 +781,7 @@ public final class QuestTreeScreen extends Screen {
                 selectedCategory = CATEGORY_IDS.get(i);
                 categoryChangedAt = System.currentTimeMillis();
                 scrollOffset = 0;
+                targetScrollOffset = 0;
                 selectedQuestId = null;
                 return true;
             }
@@ -783,8 +798,9 @@ public final class QuestTreeScreen extends Screen {
         int stride = 74;
         List<QuestNetwork.QuestView> quests = categoryQuests();
         for (int i = 0; i < quests.size(); i++) {
-            int y = listTop + i * stride - scrollOffset;
+            int y = listTop + i * stride - (int) Math.round(scrollOffset);
             if (mouseX >= cardX && mouseX <= cardX + cardW
+                    && mouseY >= listTop && mouseY <= height - 34
                     && mouseY >= y && mouseY <= y + cardH) {
                 selectedQuestId = quests.get(i).id();
                 return true;
@@ -797,9 +813,15 @@ public final class QuestTreeScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         int centerX = 166;
         int detailsX = width - 234;
-        if (mouseX >= centerX && mouseX <= detailsX) {
-            int max = Math.max(0, categoryQuests().size() * 74 - (height - 150));
-            scrollOffset = Math.max(0, Math.min(max, scrollOffset - (int) (delta * 38)));
+        int listTop = 82;
+        int listBottom = height - 34;
+        if (mouseX >= centerX + 12 && mouseX <= detailsX - 12
+                && mouseY >= listTop && mouseY <= listBottom) {
+            List<QuestNetwork.QuestView> quests = categoryQuests();
+            int contentHeight = quests.isEmpty() ? 0 : (quests.size() - 1) * 74 + 58;
+            int viewportHeight = Math.max(1, listBottom - listTop);
+            int max = Math.max(0, contentHeight - viewportHeight);
+            targetScrollOffset = Math.max(0, Math.min(max, targetScrollOffset - delta * 56.0));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);

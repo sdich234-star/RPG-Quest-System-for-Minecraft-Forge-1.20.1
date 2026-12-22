@@ -1,0 +1,20 @@
+{
+  "title": "Сокровище дракона",
+  "description": "Собери дыхание дракона в Крае.",
+  "category": "magic",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:magic/update_magic_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:dragon_breath",
+      "count": 4
+    }
+  ]
+}

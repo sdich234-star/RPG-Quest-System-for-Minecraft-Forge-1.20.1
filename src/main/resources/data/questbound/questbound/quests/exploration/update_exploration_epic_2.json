@@ -1,0 +1,20 @@
+{
+  "title": "Земли за горизонтом",
+  "description": "Преодолей 9000 блоков по миру.",
+  "category": "exploration",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:exploration/update_exploration_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 9000
+    }
+  ]
+}

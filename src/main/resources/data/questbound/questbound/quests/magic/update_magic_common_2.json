@@ -1,0 +1,18 @@
+{
+  "title": "Синий катализатор",
+  "description": "Собери лазурит — основу зачарования.",
+  "category": "magic",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 15
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:lapis_lazuli",
+      "count": 16
+    }
+  ]
+}

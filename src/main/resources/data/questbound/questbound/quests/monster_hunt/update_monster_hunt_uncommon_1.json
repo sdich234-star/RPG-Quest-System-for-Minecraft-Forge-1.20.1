@@ -1,0 +1,20 @@
+{
+  "title": "Взрывная угроза",
+  "description": "Не дай криперам приблизиться к поселению.",
+  "category": "monster_hunt",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [
+    "questbound:monster_hunt/update_monster_hunt_common_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:creeper",
+      "count": 6
+    }
+  ]
+}

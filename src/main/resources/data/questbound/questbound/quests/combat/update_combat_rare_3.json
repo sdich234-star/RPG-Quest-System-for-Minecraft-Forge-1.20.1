@@ -1,0 +1,20 @@
+{
+  "title": "Арсенал стрелка",
+  "description": "Создай арбалет для дальних сражений.",
+  "category": "combat",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 55
+  },
+  "prerequisites": [
+    "questbound:combat/update_combat_uncommon_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:crossbow",
+      "count": 1
+    }
+  ]
+}

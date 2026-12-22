@@ -1,0 +1,20 @@
+{
+  "title": "За пределами знакомого",
+  "description": "Пройди 3500 блоков от начала пути.",
+  "category": "exploration",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 55
+  },
+  "prerequisites": [
+    "questbound:exploration/update_exploration_uncommon_03"
+  ],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 3500
+    }
+  ]
+}

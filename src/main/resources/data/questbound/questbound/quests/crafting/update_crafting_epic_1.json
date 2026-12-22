@@ -1,0 +1,20 @@
+{
+  "title": "Алмазная защита",
+  "description": "Создай алмазный нагрудник.",
+  "category": "crafting",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:crafting/update_crafting_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:diamond_chestplate",
+      "count": 1
+    }
+  ]
+}

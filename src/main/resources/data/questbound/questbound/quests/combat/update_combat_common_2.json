@@ -1,0 +1,18 @@
+{
+  "title": "Меткий стрелок",
+  "description": "Собери стрелы для дальнего боя.",
+  "category": "combat",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 15
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:arrow",
+      "count": 32
+    }
+  ]
+}

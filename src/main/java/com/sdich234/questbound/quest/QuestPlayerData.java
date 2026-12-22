@@ -144,6 +144,17 @@ public final class QuestPlayerData {
         allProgress.getCompound(questKey).putInt(Integer.toString(objectiveIndex), Math.max(0, value));
     }
 
+    /**
+     * Clears quest completion and objective progress without touching the player's Ksury balance.
+     */
+    public static void clearQuestProgress(ServerPlayer player) {
+        CompoundTag data = root(player);
+        data.remove(ACTIVE_KEY);
+        data.remove(COMPLETED_KEY);
+        data.remove(PROGRESS_KEY);
+        data.putDouble("travel_fraction", 0.0D);
+    }
+
     public static int getKsury(ServerPlayer player) {
         return root(player).getInt(KSURY_KEY);
     }

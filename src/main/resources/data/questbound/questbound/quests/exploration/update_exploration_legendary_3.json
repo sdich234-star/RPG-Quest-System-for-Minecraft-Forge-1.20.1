@@ -1,0 +1,20 @@
+{
+  "title": "За краем известных земель",
+  "description": "Преодолей 22000 блоков и докажи мастерство следопыта.",
+  "category": "exploration",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 180
+  },
+  "prerequisites": [
+    "questbound:exploration/update_exploration_epic_03"
+  ],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 22000
+    }
+  ]
+}

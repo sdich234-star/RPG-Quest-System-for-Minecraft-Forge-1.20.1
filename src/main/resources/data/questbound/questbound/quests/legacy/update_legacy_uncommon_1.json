@@ -1,0 +1,20 @@
+{
+  "title": "Страж руин",
+  "description": "Победи скелетов, охраняющих забытые места.",
+  "category": "legacy",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [
+    "questbound:legacy/update_legacy_common_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:skeleton",
+      "count": 12
+    }
+  ]
+}

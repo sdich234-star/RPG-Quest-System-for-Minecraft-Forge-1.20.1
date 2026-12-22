@@ -1,0 +1,20 @@
+{
+  "title": "Жемчужина перехода",
+  "description": "Собери жемчуг странников Края.",
+  "category": "magic",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [
+    "questbound:magic/update_magic_common_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:ender_pearl",
+      "count": 6
+    }
+  ]
+}

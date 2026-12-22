@@ -18,7 +18,7 @@ public final class QuestCompletionToast {
     private static String rarity = "common";
     private static int reward;
     private static long shownAt;
-    private static final long TOTAL_MS = 3000L;
+    private static final long TOTAL_MS = 4500L;
     private static final long FADE_MS = 250L;
 
     private QuestCompletionToast() {}

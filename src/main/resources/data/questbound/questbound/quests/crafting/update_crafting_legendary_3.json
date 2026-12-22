@@ -1,0 +1,20 @@
+{
+  "title": "Вершина ремесла",
+  "description": "Создай незеритовый нагрудник.",
+  "category": "crafting",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 180
+  },
+  "prerequisites": [
+    "questbound:crafting/update_crafting_epic_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:netherite_chestplate",
+      "count": 1
+    }
+  ]
+}

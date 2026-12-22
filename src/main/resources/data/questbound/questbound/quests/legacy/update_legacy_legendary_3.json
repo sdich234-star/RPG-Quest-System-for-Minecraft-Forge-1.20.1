@@ -1,0 +1,20 @@
+{
+  "title": "Последний хранитель",
+  "description": "Одолей хранителя древнего города и заверши испытание наследия.",
+  "category": "legacy",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 180
+  },
+  "prerequisites": [
+    "questbound:legacy/update_legacy_epic_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:warden",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Разрушитель",
+  "description": "Останови разорителей, нападающих на деревни.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:monster_hunt/update_monster_hunt_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:ravager",
+      "count": 3
+    }
+  ]
+}

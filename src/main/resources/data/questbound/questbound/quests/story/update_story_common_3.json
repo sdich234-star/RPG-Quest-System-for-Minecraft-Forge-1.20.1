@@ -1,0 +1,18 @@
+{
+  "title": "Рабочее место",
+  "description": "Создай верстак и подготовь место для ремесла.",
+  "category": "story",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 15
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:crafting_table",
+      "count": 1
+    }
+  ]
+}

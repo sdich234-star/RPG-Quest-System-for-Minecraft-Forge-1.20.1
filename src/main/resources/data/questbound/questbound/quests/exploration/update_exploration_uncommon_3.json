@@ -1,0 +1,20 @@
+{
+  "title": "Картограф",
+  "description": "Создай карту исследователя.",
+  "category": "exploration",
+  "rarity": "uncommon",
+  "hidden": false,
+  "reward": {
+    "ksury": 30
+  },
+  "prerequisites": [
+    "questbound:exploration/update_exploration_common_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:map",
+      "count": 1
+    }
+  ]
+}

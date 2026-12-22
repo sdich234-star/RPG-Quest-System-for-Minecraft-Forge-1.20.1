@@ -1,0 +1,20 @@
+{
+  "title": "Драконья реликвия",
+  "description": "Собери дыхание дракона после битвы в Крае.",
+  "category": "legacy",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 100
+  },
+  "prerequisites": [
+    "questbound:legacy/update_legacy_rare_03"
+  ],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "minecraft:dragon_breath",
+      "count": 3
+    }
+  ]
+}
