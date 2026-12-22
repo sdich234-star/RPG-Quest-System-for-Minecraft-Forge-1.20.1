@@ -56,7 +56,7 @@ public final class ShopScreen extends Screen {
         int columns = 3;
         int gap = 10;
         int cardW = Math.max(100, (width - 72 - gap * 2) / columns);
-        int cardH = Math.max(118, (height - 208) / 2);
+        int cardH = Math.max(142, (height - 208) / 2);
         int startX = (width - (cardW * columns + gap * 2)) / 2;
         int startY = 62;
 
@@ -106,12 +106,12 @@ public final class ShopScreen extends Screen {
             g.pose().popPose();
             g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 91, 0xFFE4C8FF);
 
-            int buyY = y + cardH - 42;
+            int buyY = y + cardH - 39;
             int buttonColor = data.balance() >= item.price() ? 0xFF514067 : 0xFF35343A;
             g.fill(x + 8, buyY, x + cardW - 8, buyY + 18, hovered ? 0xFF70538E : buttonColor);
             g.drawCenteredString(font, data.balance() >= item.price() ? "Купить" : "Недостаточно",
                     x + cardW / 2, buyY + 5, data.balance() >= item.price() ? 0xFFFFFFFF : 0xFFAAA4AA);
-            int pinY = y + cardH - 21;
+            int pinY = y + cardH - 19;
             g.fill(x + 8, pinY, x + cardW - 8, pinY + 16, item.pinned() ? 0xFF80602E : 0xFF37323E);
             g.drawCenteredString(font, item.pinned() ? "Закреплён" : "Закрепить",
                     x + cardW / 2, pinY + 4, item.pinned() ? 0xFFFFE6A3 : 0xFFD8CFE0);
