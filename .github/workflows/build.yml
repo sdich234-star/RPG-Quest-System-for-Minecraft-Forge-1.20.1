@@ -24,6 +24,14 @@ jobs:
         with:
           gradle-version: '8.8'
 
+      - name: Convert WebP category backgrounds to PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+          dwebp src/main/resources/assets/questbound/textures/gui/backgrounds/adventure.webp -o src/main/resources/assets/questbound/textures/gui/backgrounds/adventure.png
+          dwebp src/main/resources/assets/questbound/textures/gui/backgrounds/fallen.webp -o src/main/resources/assets/questbound/textures/gui/backgrounds/fallen.png
+          dwebp src/main/resources/assets/questbound/textures/gui/backgrounds/magic.webp -o src/main/resources/assets/questbound/textures/gui/backgrounds/magic.png
+
       - name: Build mod
         run: gradle build
 
