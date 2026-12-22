@@ -30,12 +30,10 @@ public final class QuestTreeScreen extends Screen {
     private static final int TEXT = 0xFFE5E1DA;
     private static final int MUTED = 0xFFA5A2A0;
     private static final List<String> CATEGORY_IDS = List.of(
-            "story", "monster_hunt", "combat", "magic", "exploration", "crafting", "legacy"
+            "monster_hunt", "magic", "exploration", "crafting", "legacy"
     );
     private static final Map<String, String> CATEGORY_KEYS = Map.of(
-            "story", "questbound.category.story",
             "monster_hunt", "questbound.category.monster_hunt",
-            "combat", "questbound.category.combat",
             "magic", "questbound.category.magic",
             "exploration", "questbound.category.exploration",
             "crafting", "questbound.category.crafting",
@@ -43,8 +41,8 @@ public final class QuestTreeScreen extends Screen {
     );
 
     private static volatile QuestNetwork.TreeSnapshot latestSnapshot;
-    private String selectedCategory = "story";
-    private String previousCategory = "story";
+    private String selectedCategory = "monster_hunt";
+    private String previousCategory = "monster_hunt";
     private String selectedQuestId;
     private double scrollOffset;
     private double targetScrollOffset;
