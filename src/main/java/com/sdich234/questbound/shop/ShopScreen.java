@@ -292,11 +292,14 @@ public final class ShopScreen extends Screen {
             }
             int buyY = y + cardH - 34;
             boolean locked = item.lockTicks() > elapsedTicks || pendingSlot == i;
-            if (!locked && snapshot.balance() >= item.price()
-                    && mouseX >= x + 8 && mouseX <= x + cardW - 8
+            if (!locked && mouseX >= x + 8 && mouseX <= x + cardW - 8
                     && mouseY >= buyY && mouseY <= buyY + 20) {
-                pendingSlot = i;
-                ShopNetwork.purchase(i);
+                if (snapshot.balance() < item.price()) {
+                    notice = "Недостаточно Ксуров для покупки этого товара.";
+                } else {
+                    pendingSlot = i;
+                    ShopNetwork.purchase(i);
+                }
                 return true;
             }
         }
