@@ -1,0 +1,18 @@
+{
+  "title": "Снаряжение в дорогу",
+  "description": "Создай железный рюкзак из Sophisticated Backpacks.",
+  "category": "crafting",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "sophisticatedbackpacks:iron_backpack",
+      "count": 1
+    }
+  ]
+}
