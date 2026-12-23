@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * First functional Questbound tree screen. Data is requested from the server;
@@ -31,13 +32,17 @@ public final class QuestTreeScreen extends Screen {
     private static final int TEXT = 0xFFE5E1DA;
     private static final int MUTED = 0xFFA5A2A0;
     private static final List<String> CATEGORY_IDS = List.of(
-            "monster_hunt", "magic", "exploration", "crafting", "legacy"
+            "monster_hunt", "magic", "exploration", "crafting",
+            "ice_abyss", "born_of_chaos", "fantastic_beasts", "legacy"
     );
     private static final Map<String, String> CATEGORY_KEYS = Map.of(
             "monster_hunt", "questbound.category.monster_hunt",
             "magic", "questbound.category.magic",
             "exploration", "questbound.category.exploration",
             "crafting", "questbound.category.crafting",
+            "ice_abyss", "questbound.category.ice_abyss",
+            "born_of_chaos", "questbound.category.born_of_chaos",
+            "fantastic_beasts", "questbound.category.fantastic_beasts",
             "legacy", "questbound.category.legacy"
     );
 
@@ -123,15 +128,18 @@ public final class QuestTreeScreen extends Screen {
         boolean currencyHovered = mouseX >= currencyX && mouseX <= currencyX + 148
                 && mouseY >= currencyY && mouseY <= currencyY + 25;
         drawCurrencyFrame(graphics, currencyX, currencyY, 148, 25);
-        if (currencyHovered) {
-            graphics.fill(currencyX - 2, currencyY - 2, currencyX + 150, currencyY, 0xFFCFA2F2);
-            graphics.fill(currencyX - 2, currencyY + 25, currencyX + 150, currencyY + 27, 0xFFCFA2F2);
-            graphics.fill(currencyX - 2, currencyY, currencyX, currencyY + 25, 0xFFCFA2F2);
-            graphics.fill(currencyX + 148, currencyY, currencyX + 150, currencyY + 25, 0xFFCFA2F2);
-        }
+        if (currencyHovered) drawCurrencyHover(graphics, currencyX, currencyY, 148);
         drawKsuryIcon(graphics, currencyX + 8, currencyY + 8, 1);
         graphics.drawString(font, Component.literal("Ксуры: " + balance),
                 currencyX + 25, currencyY + 9, currencyHovered ? 0xFFFFFFFF : 0xFFF0D9FF, false);
+
+        int racesX = Math.max(16, currencyX - 128);
+        boolean racesHovered = mouseX >= racesX && mouseX <= racesX + 120
+                && mouseY >= currencyY && mouseY <= currencyY + 25;
+        drawCurrencyFrame(graphics, racesX, currencyY, 120, 25);
+        if (racesHovered) drawCurrencyHover(graphics, racesX, currencyY, 120);
+        graphics.drawCenteredString(font, "Список рас", racesX + 60, currencyY + 9,
+                racesHovered ? 0xFFFFFFFF : 0xFFE7DDF0);
 
         int sideX = 16;
         int sideY = 48;
@@ -144,11 +152,13 @@ public final class QuestTreeScreen extends Screen {
             String category = CATEGORY_IDS.get(i);
             int y = sideY + 34 + i * 27;
             boolean selected = category.equals(selectedCategory);
+            boolean locked = isLockedCategory(category);
             if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
+            if (locked) drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
             drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
             drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
-                    sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
-                    selected ? 0xFF241A29 : 0xFF17191D, categoryAccent(category));
+                    sideX + 30, y + 2, locked ? 0xFF777780 : selected ? categoryAccent(category) : TEXT,
+                    selected ? 0xFF241A29 : 0xFF17191D, locked ? 0xFF555861 : categoryAccent(category));
         }
 
         int centerX = 166;
@@ -308,8 +318,8 @@ public final class QuestTreeScreen extends Screen {
         }
 
         String reward = Component.translatable("screen.questbound.reward", selected.reward()).getString();
-        int rewardW = panelWidth - 20, rewardH = 30;
-        int rewardX = x + 10, rewardY = height - 58;
+        int rewardW = Math.min(150, panelWidth - 20), rewardH = 30;
+        int rewardX = x + panelWidth - 10 - rewardW, rewardY = height - 58;
         graphics.fill(rewardX + 2, rewardY + 2, rewardX + rewardW - 2, rewardY + rewardH - 2, 0xF018121F);
         graphics.fill(rewardX + 3, rewardY, rewardX + rewardW - 3, rewardY + 2, 0xFF9B6BC0);
         graphics.fill(rewardX + 3, rewardY + rewardH - 2, rewardX + rewardW - 3, rewardY + rewardH, 0xFF4A355D);
@@ -337,6 +347,51 @@ public final class QuestTreeScreen extends Screen {
         g.fill(cx-11,cy-3,cx+11,cy+12,shadow);g.fill(cx-9,cy-2,cx+9,cy+10,metal);g.fill(cx-8,cy-2,cx+7,cy,0xFF9AA6B3);g.fill(cx-8,cy,cx+8,cy+8,0xFF566170);g.fill(cx-7,cy+1,cx+6,cy+7,0xFF3A4350);g.fill(cx+7,cy,cx+9,cy+9,0xFF202833);g.fill(cx-6,cy+1,cx-5,cy+6,0xFFB7C1CC);
         g.fill(cx-2,cy+2,cx+3,cy+7,0xFF11151B);g.fill(cx-1,cy+2,cx+2,cy+4,0xFF080A0E);g.fill(cx,cy+5,cx+1,cy+7,0xFF080A0E);
         g.fill(cx-7,cy+1,cx-5,cy+3,0xFFD0D7E0);g.fill(cx+5,cy+1,cx+7,cy+3,0xFF202833);g.fill(cx-7,cy+6,cx-5,cy+8,0xFF202833);g.fill(cx+5,cy+6,cx+7,cy+8,0xFF9AA6B3);
+    }
+
+    private boolean areBaseCategoriesComplete() {
+        QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
+        if (snapshot == null) return false;
+        for (String base : List.of("monster_hunt", "magic", "crafting", "exploration")) {
+            boolean found = false;
+            for (QuestNetwork.QuestView quest : snapshot.quests()) {
+                if (!base.equals(quest.category())) continue;
+                found = true;
+                if (!quest.completed()) return false;
+            }
+            if (!found) return false;
+        }
+        return true;
+    }
+
+    private boolean isLockedCategory(String category) {
+        return Set.of("ice_abyss", "born_of_chaos", "fantastic_beasts", "legacy").contains(category)
+                && !areBaseCategoriesComplete();
+    }
+
+    private void drawCurrencyHover(GuiGraphics g, int x, int y, int w) {
+        g.fill(x - 2, y - 2, x + w + 2, y, 0xFFCFA2F2);
+        g.fill(x - 2, y + 25, x + w + 2, y + 27, 0xFFCFA2F2);
+        g.fill(x - 2, y, x, y + 25, 0xFFCFA2F2);
+        g.fill(x + w, y, x + w + 2, y + 25, 0xFFCFA2F2);
+    }
+
+    private void drawLockedCategoryOverlay(GuiGraphics g, int x, int y, int w, int h) {
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0x66000000);
+        int cx = x + w - 13, cy = y + 8;
+        int shadow = 0xFF090B10, metal = 0xFF687383, edge = 0xFFADB8C5;
+        for (int i = 0; i < 3; i++) {
+            int px = x + w - 43 + i * 7;
+            g.fill(px, y + 8 + (i % 2), px + 6, y + 10 + (i % 2), shadow);
+            g.fill(px + 1, y + 8 + (i % 2), px + 5, y + 9 + (i % 2), metal);
+        }
+        g.fill(cx - 4, cy - 6, cx + 4, cy + 2, shadow);
+        g.fill(cx - 3, cy - 5, cx - 1, cy + 1, edge);
+        g.fill(cx + 1, cy - 5, cx + 3, cy + 1, metal);
+        g.fill(cx - 5, cy, cx + 5, cy + 8, shadow);
+        g.fill(cx - 4, cy + 1, cx + 4, cy + 7, metal);
+        g.fill(cx - 3, cy + 1, cx - 2, cy + 5, edge);
+        g.fill(cx, cy + 3, cx + 2, cy + 6, shadow);
     }
 
     private void drawScreenTransition(GuiGraphics graphics) {
@@ -472,7 +527,10 @@ public final class QuestTreeScreen extends Screen {
             case "magic" -> new int[]{0xFF292344, 0xFF493B68, 0xFF302A50, 0xFF17182C}[layer];
             case "exploration" -> new int[]{0xFF243B3B, 0xFF41634B, 0xFF294B3A, 0xFF172B27}[layer];
             case "crafting" -> new int[]{0xFF44302B, 0xFF704538, 0xFF493027, 0xFF241D1B}[layer];
-            case "legacy" -> new int[]{0xFF343044, 0xFF5A5264, 0xFF3B3547, 0xFF201E2A}[layer];
+            case "legacy" -> new int[]{0xFF49331F, 0xFF76502B, 0xFF51351E, 0xFF261A12}[layer];
+            case "ice_abyss" -> new int[]{0xFF183D59, 0xFF28688A, 0xFF1E526F, 0xFF102A3D}[layer];
+            case "born_of_chaos" -> new int[]{0xFF301417, 0xFF672326, 0xFF42191D, 0xFF180C10}[layer];
+            case "fantastic_beasts" -> new int[]{0xFF41464D, 0xFF7C8790, 0xFF59636D, 0xFF262C33}[layer];
             default -> 0xFF25252B;
         };
     }
@@ -624,7 +682,10 @@ public final class QuestTreeScreen extends Screen {
             case "monster_hunt" -> 0xFF593538;
             case "combat" -> 0xFF59412F;
             case "magic" -> 0xFF49345D;
-            case "legacy" -> 0xFF49435F;
+            case "legacy" -> 0xFF76502B;
+            case "ice_abyss" -> 0xFF28688A;
+            case "born_of_chaos" -> 0xFF672326;
+            case "fantastic_beasts" -> 0xFF7C8790;
             default -> 0xFF49464C;
         };
     }
@@ -636,7 +697,10 @@ public final class QuestTreeScreen extends Screen {
             case "monster_hunt" -> 0xFF321C20;
             case "combat" -> 0xFF302015;
             case "magic" -> 0xFF281B3A;
-            case "legacy" -> 0xFF28233A;
+            case "legacy" -> 0xFF382314;
+            case "ice_abyss" -> 0xFF143149;
+            case "born_of_chaos" -> 0xFF2A1014;
+            case "fantastic_beasts" -> 0xFF343A41;
             default -> 0xFF2C292F;
         };
     }
@@ -645,7 +709,11 @@ public final class QuestTreeScreen extends Screen {
         return switch (category) {
             case "exploration" -> 0xFF536E48;
             case "crafting" -> 0xFF755137;
-            case "magic", "legacy" -> 0xFF665080;
+            case "magic" -> 0xFF665080;
+            case "legacy" -> 0xFF95632D;
+            case "ice_abyss" -> 0xFF397A9C;
+            case "born_of_chaos" -> 0xFF853337;
+            case "fantastic_beasts" -> 0xFF89939C;
             case "monster_hunt", "combat" -> 0xFF75474A;
             case "travel" -> 0xFF496B73;
             default -> 0xFF625B65;
@@ -656,7 +724,11 @@ public final class QuestTreeScreen extends Screen {
         return switch (category) {
             case "exploration" -> 0xFF91B77A;
             case "crafting" -> 0xFFD39A62;
-            case "magic", "legacy" -> 0xFFB18AE0;
+            case "magic" -> 0xFFB18AE0;
+            case "legacy" -> 0xFFE7B24C;
+            case "ice_abyss" -> 0xFF7CCCF0;
+            case "born_of_chaos" -> 0xFFE34A4A;
+            case "fantastic_beasts" -> 0xFFE2E6EC;
             case "monster_hunt", "combat" -> 0xFFD17C78;
             case "travel" -> 0xFF8AC0C9;
             default -> 0xFFA9A0AA;
@@ -690,7 +762,10 @@ public final class QuestTreeScreen extends Screen {
             case "magic" -> 0xFFA66BE0;
             case "exploration" -> 0xFF63A85C;
             case "crafting" -> 0xFFD2B48C;
-            case "legacy" -> 0xFFC5B9A0;
+            case "legacy" -> 0xFFE0A33C;
+            case "ice_abyss" -> 0xFF5ABCEB;
+            case "born_of_chaos" -> 0xFFB63A3A;
+            case "fantastic_beasts" -> 0xFFD8DDE4;
             default -> 0xFFE5E1DA;
         };
     }
@@ -765,12 +840,33 @@ public final class QuestTreeScreen extends Screen {
                 g.fill(x+5*scale,y+12*scale,x+11*scale,y+13*scale,a);
             }
             case "legacy" -> {
-                // Ornate heirloom medallion.
-                g.fill(x+6*scale,y+2*scale,x+10*scale,y+4*scale,light);
-                g.fill(x+4*scale,y+4*scale,x+12*scale,y+11*scale,a);
-                g.fill(x+6*scale,y+11*scale,x+10*scale,y+13*scale,shade);
-                g.fill(x+7*scale,y+5*scale,x+9*scale,y+10*scale,light);
-                g.fill(x+5*scale,y+7*scale,x+11*scale,y+9*scale,light);
+                // Gilded titan crown.
+                g.fill(x+4*scale,y+5*scale,x+12*scale,y+12*scale,a);
+                g.fill(x+3*scale,y+3*scale,x+5*scale,y+8*scale,light);
+                g.fill(x+7*scale,y+1*scale,x+9*scale,y+7*scale,light);
+                g.fill(x+11*scale,y+3*scale,x+13*scale,y+8*scale,light);
+                g.fill(x+5*scale,y+7*scale,x+11*scale,y+10*scale,shade);
+            }
+            case "ice_abyss" -> {
+                g.fill(x+7*scale,y+1*scale,x+9*scale,y+15*scale,light);
+                g.fill(x+3*scale,y+5*scale,x+13*scale,y+11*scale,a);
+                g.fill(x+5*scale,y+3*scale,x+11*scale,y+13*scale,shade);
+                g.fill(x+7*scale,y+4*scale,x+9*scale,y+12*scale,light);
+            }
+            case "born_of_chaos" -> {
+                g.fill(x+5*scale,y+3*scale,x+11*scale,y+12*scale,a);
+                g.fill(x+2*scale,y+2*scale,x+6*scale,y+7*scale,shade);
+                g.fill(x+10*scale,y+2*scale,x+14*scale,y+7*scale,shade);
+                g.fill(x+6*scale,y+6*scale,x+8*scale,y+8*scale,light);
+                g.fill(x+9*scale,y+6*scale,x+11*scale,y+8*scale,light);
+                g.fill(x+6*scale,y+10*scale,x+10*scale,y+12*scale,shadow);
+            }
+            case "fantastic_beasts" -> {
+                g.fill(x+5*scale,y+4*scale,x+11*scale,y+12*scale,a);
+                g.fill(x+3*scale,y+2*scale,x+6*scale,y+6*scale,light);
+                g.fill(x+10*scale,y+2*scale,x+13*scale,y+6*scale,light);
+                g.fill(x+7*scale,y+2*scale,x+9*scale,y+5*scale,light);
+                g.fill(x+6*scale,y+8*scale,x+10*scale,y+10*scale,shade);
             }
             default -> g.fill(x+4*scale,y+4*scale,x+12*scale,y+12*scale,a);
         }
@@ -897,6 +993,12 @@ public final class QuestTreeScreen extends Screen {
 
         int currencyX = width - 164;
         int currencyY = 14;
+        int racesX = Math.max(16, currencyX - 128);
+        if (mouseX >= racesX && mouseX <= racesX + 120
+                && mouseY >= currencyY && mouseY <= currencyY + 25) {
+            Minecraft.getInstance().setScreen(new RaceListScreen());
+            return true;
+        }
         if (mouseX >= currencyX && mouseX <= currencyX + 148
                 && mouseY >= currencyY && mouseY <= currencyY + 25) {
             Minecraft.getInstance().setScreen(new ShopScreen());
@@ -909,8 +1011,10 @@ public final class QuestTreeScreen extends Screen {
             int y = sideY + 34 + i * 27;
             if (mouseX >= sideX + 5 && mouseX <= sideX + 137
                     && mouseY >= y - 4 && mouseY <= y + 19) {
+                String category = CATEGORY_IDS.get(i);
+                if (isLockedCategory(category)) return true;
                 previousCategory = selectedCategory;
-                selectedCategory = CATEGORY_IDS.get(i);
+                selectedCategory = category;
                 categoryChangedAt = System.currentTimeMillis();
                 scrollOffset = 0;
                 targetScrollOffset = 0;
