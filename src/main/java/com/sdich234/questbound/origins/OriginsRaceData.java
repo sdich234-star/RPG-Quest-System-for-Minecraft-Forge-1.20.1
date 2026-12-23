@@ -2,6 +2,7 @@ package com.sdich234.questbound.origins;
 
 import com.sdich234.questbound.Questbound;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +21,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * Reflection-only bridge to Origins Forge 1.20.1.
+ * Reflection-only bridge to the Origins Forge 1.20.1 API.
+ * This version of Origins uses Holder<Origin> and ResourceKey<Origin> in its API.
  * Origins remains optional: no Origins classes are linked at compile time.
  */
 public final class OriginsRaceData {
@@ -46,42 +48,45 @@ public final class OriginsRaceData {
             Method layerOrigins = layerClass.getMethod("origins");
             Method layerOrder = layerClass.getMethod("order");
             Method layerName = layerClass.getMethod("name");
+            Method holderValue = net.minecraft.core.Holder.class.getMethod("value");
+            Method holderUnwrapKey = net.minecraft.core.Holder.class.getMethod("unwrapKey");
+            Method keyLocation = ResourceKey.class.getMethod("location");
             Method getOptional = Registry.class.getMethod("getOptional", ResourceLocation.class);
+            Method registryGetResourceKey = Registry.class.getMethod("getResourceKey", Object.class);
             Method originName = originClass.getMethod("getName");
             Method originImpact = originClass.getMethod("getImpact");
             Method originOrder = originClass.getMethod("getOrder");
             Method originIcon = originClass.getMethod("getIcon");
-            Method originRegistryName = originClass.getMethod("getRegistryName");
 
             List<Object> layers = registryValues(layersRegistry);
             Map<String, MutableEntry> entries = new HashMap<>();
             int originReferences = 0;
 
+            // Origins Forge 1.20.1 returns Set<Holder<Origin>> here, not resource IDs.
             for (Object layer : layers) {
-                int layerOrderValue = ((Number) layerOrder.invoke(layer)).intValue();
                 Object layerNameObject = layerName.invoke(layer);
                 String layerLabel = layerNameObject instanceof net.minecraft.network.chat.Component component
                         ? component.getString() : String.valueOf(layerNameObject);
                 Object idsObject = layerOrigins.invoke(layer);
-                if (!(idsObject instanceof Collection<?> ids)) continue;
+                if (!(idsObject instanceof Collection<?> holders)) continue;
 
-                for (Object idObject : ids) {
-                    if (!(idObject instanceof ResourceLocation id) || isEmptyOrigin(id)) continue;
+                for (Object holder : holders) {
+                    Object originObject = holderValue.invoke(holder);
+                    ResourceLocation id = holderLocation(holder, holderUnwrapKey, keyLocation);
+                    if (id == null) id = registryLocation(originsRegistry, originObject, registryGetResourceKey, keyLocation);
+                    if (id == null || isEmptyOrigin(id)) continue;
+
                     originReferences++;
-                    Object optionalObject = getOptional.invoke(originsRegistry, id);
-                    if (!(optionalObject instanceof Optional<?> optional) || optional.isEmpty()) continue;
-                    addOrigin(entries, id.toString(), optional.get(), originName, originImpact,
+                    addOrigin(entries, id.toString(), originObject, originName, originImpact,
                             originOrder, originIcon, layerLabel);
                 }
             }
 
-            // Some datapacks/mod combinations can leave layers empty while the Origins
-            // origin registry itself is populated. Keep the directory useful in that case.
+            // If layer data is empty, fall back to all registered Origins.
             if (entries.isEmpty()) {
-                List<Object> registeredOrigins = registryValues(originsRegistry);
-                for (Object origin : registeredOrigins) {
-                    Object idObject = originRegistryName.invoke(origin);
-                    if (!(idObject instanceof ResourceLocation id) || isEmptyOrigin(id)) continue;
+                for (Object origin : registryValues(originsRegistry)) {
+                    ResourceLocation id = registryLocation(originsRegistry, origin, registryGetResourceKey, keyLocation);
+                    if (id == null || isEmptyOrigin(id)) continue;
                     addOrigin(entries, id.toString(), origin, originName, originImpact,
                             originOrder, originIcon, "");
                 }
@@ -92,7 +97,8 @@ public final class OriginsRaceData {
                 }
             }
 
-            // A capability/API issue must not erase the race directory itself.
+            // In Origins Forge 1.20.1 getOrigins() maps ResourceKey<OriginLayer> to ResourceKey<Origin>.
+            // A capability failure must not erase the race directory.
             Method getContainer = containerClass.getMethod("get", Entity.class);
             Method resolve = net.minecraftforge.common.util.LazyOptional.class.getMethod("resolve");
             Method getPlayerOrigins = containerClass.getMethod("getOrigins");
@@ -104,13 +110,16 @@ public final class OriginsRaceData {
                     Object chosenObject = getPlayerOrigins.invoke(containerOptional.get());
                     if (!(chosenObject instanceof Map<?, ?> chosen)) continue;
 
-                    for (Object origin : chosen.values()) {
-                        if (origin == null) continue;
-                        Object idObject = originRegistryName.invoke(origin);
-                        if (!(idObject instanceof ResourceLocation id) || isEmptyOrigin(id)) continue;
+                    for (Object selectedOriginKey : chosen.values()) {
+                        if (!(selectedOriginKey instanceof ResourceKey<?> resourceKey)) continue;
+                        Object locationObject = keyLocation.invoke(resourceKey);
+                        if (!(locationObject instanceof ResourceLocation id) || isEmptyOrigin(id)) continue;
+
                         MutableEntry entry = entries.get(id.toString());
                         if (entry == null) {
-                            entry = addOrigin(entries, id.toString(), origin, originName, originImpact,
+                            Object optionalObject = getOptional.invoke(originsRegistry, id);
+                            if (!(optionalObject instanceof Optional<?> optional) || optional.isEmpty()) continue;
+                            entry = addOrigin(entries, id.toString(), optional.get(), originName, originImpact,
                                     originOrder, originIcon, "");
                         }
                         String nickname = player.getGameProfile().getName();
@@ -150,7 +159,7 @@ public final class OriginsRaceData {
         } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
             if (!apiFailureLogged) {
                 apiFailureLogged = true;
-                Questbound.LOGGER.error("Questbound could not read the Origins Forge API. The full cause is logged below.", exception);
+                Questbound.LOGGER.error("Questbound could not read the Origins Forge 1.20.1 API. The full cause is logged below.", exception);
             }
             return new Snapshot(originsLoaded, List.of());
         }
@@ -184,6 +193,23 @@ public final class OriginsRaceData {
         }
         throw new IllegalStateException("Origins registry is neither streamable nor iterable: "
                 + (registry == null ? "null" : registry.getClass().getName()));
+    }
+
+    private static ResourceLocation holderLocation(Object holder, Method holderUnwrapKey,
+                                                    Method keyLocation) throws ReflectiveOperationException {
+        Object keyObject = holderUnwrapKey.invoke(holder);
+        if (!(keyObject instanceof Optional<?> optional) || optional.isEmpty()) return null;
+        Object location = keyLocation.invoke(optional.get());
+        return location instanceof ResourceLocation id ? id : null;
+    }
+
+    private static ResourceLocation registryLocation(Object registry, Object value,
+                                                      Method registryGetResourceKey,
+                                                      Method keyLocation) throws ReflectiveOperationException {
+        Object keyObject = registryGetResourceKey.invoke(registry, value);
+        if (!(keyObject instanceof Optional<?> optional) || optional.isEmpty()) return null;
+        Object location = keyLocation.invoke(optional.get());
+        return location instanceof ResourceLocation id ? id : null;
     }
 
     private static MutableEntry addOrigin(Map<String, MutableEntry> entries, String id, Object origin,
