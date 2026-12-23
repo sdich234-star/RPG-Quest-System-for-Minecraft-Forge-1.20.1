@@ -7,6 +7,7 @@ import com.sdich234.questbound.quest.QuestDefinition;
 import com.sdich234.questbound.quest.QuestObjective;
 import com.sdich234.questbound.quest.QuestPlayerData;
 import com.sdich234.questbound.quest.QuestRegistry;
+import com.sdich234.questbound.quest.QuestEngine;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,7 +26,7 @@ import java.util.function.Supplier;
  * Server-authoritative quest tree synchronization.
  */
 public final class QuestNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Questbound.id("main"),
             () -> PROTOCOL,
@@ -136,7 +137,7 @@ public final class QuestNetwork {
                     objectives
             ));
         }
-        return new TreeSnapshot(QuestPlayerData.getKsury(player), quests);
+        return new TreeSnapshot(QuestPlayerData.getKsury(player), QuestEngine.areBaseCategoriesComplete(player), quests);
     }
 
     private static final class RequestTree {
@@ -154,15 +155,21 @@ public final class QuestNetwork {
 
     public static final class TreeSnapshot {
         private final int ksury;
+        private final boolean specialCategoriesUnlocked;
         private final List<QuestView> quests;
 
-        private TreeSnapshot(int ksury, List<QuestView> quests) {
+        private TreeSnapshot(int ksury, boolean specialCategoriesUnlocked, List<QuestView> quests) {
             this.ksury = ksury;
+            this.specialCategoriesUnlocked = specialCategoriesUnlocked;
             this.quests = List.copyOf(quests);
         }
 
         public int ksury() {
             return ksury;
+        }
+
+        public boolean specialCategoriesUnlocked() {
+            return specialCategoriesUnlocked;
         }
 
         public List<QuestView> quests() {
@@ -171,6 +178,7 @@ public final class QuestNetwork {
 
         private void encode(FriendlyByteBuf buffer) {
             buffer.writeVarInt(ksury);
+            buffer.writeBoolean(specialCategoriesUnlocked);
             buffer.writeVarInt(quests.size());
             for (QuestView quest : quests) {
                 buffer.writeUtf(quest.id, 256);
@@ -193,6 +201,7 @@ public final class QuestNetwork {
 
         private static TreeSnapshot decode(FriendlyByteBuf buffer) {
             int ksury = Math.max(0, buffer.readVarInt());
+            boolean specialCategoriesUnlocked = buffer.readBoolean();
             int questCount = buffer.readVarInt();
             if (questCount < 0 || questCount > 4096) {
                 throw new IllegalArgumentException("Invalid Questbound quest count: " + questCount);
@@ -223,7 +232,7 @@ public final class QuestNetwork {
                 }
                 quests.add(new QuestView(id, title, description, category, rarity, reward, active, completed, objectives));
             }
-            return new TreeSnapshot(ksury, quests);
+            return new TreeSnapshot(ksury, specialCategoriesUnlocked, quests);
         }
 
         private static void handle(TreeSnapshot message, Supplier<NetworkEvent.Context> contextSupplier) {
