@@ -91,6 +91,10 @@ public final class QuestPlayerData {
         addId(stringList(data, ACTIVE_KEY), questId);
     }
 
+    public static void removeActive(ServerPlayer player, ResourceLocation questId) {
+        removeId(stringList(root(player), ACTIVE_KEY), questId);
+    }
+
     public static void markCompleted(ServerPlayer player, ResourceLocation questId) {
         CompoundTag data = root(player);
         removeId(stringList(data, ACTIVE_KEY), questId);
