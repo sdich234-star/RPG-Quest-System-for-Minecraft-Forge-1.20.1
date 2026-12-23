@@ -24,6 +24,9 @@
   "questbound.category.travel": "Travel",
   "questbound.category.crafting": "Crafting",
   "questbound.category.survival": "Survival",
-  "questbound.category.legacy": "Fallen",
+  "questbound.category.ice_abyss": "Frozen Abyss",
+  "questbound.category.born_of_chaos": "Born of Chaos",
+  "questbound.category.fantastic_beasts": "Fantastic Beasts",
+  "questbound.category.legacy": "Titans of Cataclysm",
   "questbound.rarity.mythical": "Mythical"
 }
