@@ -349,24 +349,10 @@ public final class QuestTreeScreen extends Screen {
         g.fill(cx-7,cy+1,cx-5,cy+3,0xFFD0D7E0);g.fill(cx+5,cy+1,cx+7,cy+3,0xFF202833);g.fill(cx-7,cy+6,cx-5,cy+8,0xFF202833);g.fill(cx+5,cy+6,cx+7,cy+8,0xFF9AA6B3);
     }
 
-    private boolean areBaseCategoriesComplete() {
-        QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
-        if (snapshot == null) return false;
-        for (String base : List.of("monster_hunt", "magic", "crafting", "exploration")) {
-            boolean found = false;
-            for (QuestNetwork.QuestView quest : snapshot.quests()) {
-                if (!base.equals(quest.category())) continue;
-                found = true;
-                if (!quest.completed()) return false;
-            }
-            if (!found) return false;
-        }
-        return true;
-    }
-
     private boolean isLockedCategory(String category) {
+        QuestNetwork.TreeSnapshot snapshot = latestSnapshot;
         return Set.of("ice_abyss", "born_of_chaos", "fantastic_beasts", "legacy").contains(category)
-                && !areBaseCategoriesComplete();
+                && (snapshot == null || !snapshot.specialCategoriesUnlocked());
     }
 
     private void drawCurrencyHover(GuiGraphics g, int x, int y, int w) {
