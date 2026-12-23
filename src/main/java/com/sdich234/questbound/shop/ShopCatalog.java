@@ -68,7 +68,6 @@ public final class ShopCatalog {
 
             // Saint's Dragons: materials and non-boss crafting relics.
             new Entry("saintsdragons:cindervane_scale", "common", 28, 16),
-            new Entry("saintsdragons:raevyx_wingtalon", "uncommon", 58, 12),
             new Entry("saintsdragons:ancient_dragonite_fragment", "rare", 95, 8),
             new Entry("saintsdragons:draconic_codex", "legendary", 248, 4)
     );
