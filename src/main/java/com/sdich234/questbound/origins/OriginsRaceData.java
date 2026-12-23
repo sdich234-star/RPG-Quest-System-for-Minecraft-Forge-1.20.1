@@ -73,7 +73,7 @@ public final class OriginsRaceData {
                 for (Object origin : chosen.values()) {
                     if (origin == null) continue;
                     ResourceLocation id = (ResourceLocation) origin.getClass().getMethod("getIdentifier").invoke(origin);
-                    if (id == null) continue;
+                    if (id == null || "origins:empty".equals(id.toString())) continue;
                     MutableEntry entry = entries.get(id.toString());
                     if (entry == null) {
                         String name = ((net.minecraft.network.chat.Component) origin.getClass()
