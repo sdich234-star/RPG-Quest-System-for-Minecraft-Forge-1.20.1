@@ -20,7 +20,7 @@ public final class QuestCompletionToast {
     private static long shownAt;
     private static String lastQuestKey = "";
     private static long lastShownAt;
-    private static final long TOTAL_MS = 6000L;
+    private static final long TOTAL_MS = 7000L;
     private static final long FADE_MS = 250L;
 
     private QuestCompletionToast() {}
@@ -28,7 +28,7 @@ public final class QuestCompletionToast {
     public static void show(String questTitle, String questCategory, String questRarity, int ksuryReward) {
         long now = System.currentTimeMillis();
         String key = questCategory + ":" + questTitle;
-        if (key.equals(lastQuestKey) && now - lastShownAt < TOTAL_MS + 500L) return;
+        if (key.equals(lastQuestKey) && now - lastShownAt < TOTAL_MS + 3000L) return;
         lastQuestKey = key;
         lastShownAt = now;
         title = questTitle;
@@ -102,7 +102,10 @@ public final class QuestCompletionToast {
             case "magic" -> 0xFF9A65D6;
             case "exploration" -> 0xFF65A96A;
             case "crafting" -> 0xFFC5A36B;
-            case "legacy" -> 0xFFE4E6EA;
+            case "legacy" -> 0xFFE0A33C;
+            case "ice_abyss" -> 0xFF5ABCEB;
+            case "born_of_chaos" -> 0xFFB63A3A;
+            case "fantastic_beasts" -> 0xFFD8DDE4;
             default -> 0xFFD6B64C;
         };
     }
