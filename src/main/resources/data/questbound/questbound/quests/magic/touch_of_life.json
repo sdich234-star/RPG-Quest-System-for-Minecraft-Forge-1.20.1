@@ -1,0 +1,18 @@
+{
+  "title": "Прикосновение жизни",
+  "description": "Примени заклинание Heal из Iron's Spells 'n Spellbooks один раз.",
+  "category": "magic",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:cast_spell",
+      "target": "irons_spellbooks:heal",
+      "count": 1
+    }
+  ]
+}

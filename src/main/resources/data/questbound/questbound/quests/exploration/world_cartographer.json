@@ -1,0 +1,18 @@
+{
+  "title": "Картограф мира",
+  "description": "Посети двадцать разных биомов и составь карту неизведанных земель.",
+  "category": "exploration",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:visit_biome",
+      "target": "minecraft:biome",
+      "count": 20
+    }
+  ]
+}

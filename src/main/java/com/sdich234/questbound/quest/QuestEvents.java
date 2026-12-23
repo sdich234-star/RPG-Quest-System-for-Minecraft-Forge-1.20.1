@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -40,6 +41,7 @@ public final class QuestEvents {
             persistent.put("questbound", new CompoundTag());
         }
         CompoundTag data = persistent.getCompound("questbound");
+        trackBiome(player, data);
         double x = player.getX();
         double y = player.getY();
         double z = player.getZ();
@@ -77,6 +79,44 @@ public final class QuestEvents {
         }
     }
 
+
+    private static void trackBiome(ServerPlayer player, CompoundTag data) {
+        ResourceLocation biomeId = player.serverLevel().getBiome(player.blockPosition())
+                .unwrapKey().map(key -> key.location()).orElse(null);
+        if (biomeId == null) return;
+        ListTag visited = data.getList("visited_biomes", Tag.TAG_STRING);
+        String id = biomeId.toString();
+        for (int i = 0; i < visited.size(); i++) if (id.equals(visited.getString(i))) return;
+        visited.add(net.minecraft.nbt.StringTag.valueOf(id));
+        data.put("visited_biomes", visited);
+        QuestEngine.onBiomeVisited(player);
+    }
+
+    @SubscribeEvent
+    public static void onWaystoneInteract(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof ServerPlayer player)) return;
+        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(
+                event.getLevel().getBlockState(event.getPos()).getBlock());
+        if (blockId == null || !"waystones".equals(blockId.getNamespace())
+                || !"waystone".equals(blockId.getPath())) return;
+        CompoundTag persistent = player.getPersistentData();
+        if (persistent.getBoolean("questbound_waystone_activated")) return;
+        persistent.putBoolean("questbound_waystone_activated", true);
+        QuestEngine.onWaystoneActivated(player);
+    }
+
+    /** Receives the optional Iron's Spells event without making that mod a hard dependency. */
+    public static void onOptionalSpellCast(Object event) {
+        try {
+            Object entity = event.getClass().getMethod("getEntity").invoke(event);
+            Object spellId = event.getClass().getMethod("getSpellId").invoke(event);
+            if (entity instanceof ServerPlayer player && spellId != null) {
+                QuestEngine.onSpellCast(player, spellId.toString());
+            }
+        } catch (ReflectiveOperationException exception) {
+            Questbound.LOGGER.debug("Could not read Iron's Spells spell-cast event.", exception);
+        }
+    }
 
     /**
      * Forge 1.20.1 has no dedicated smithing-result event. Detect a taken smithing

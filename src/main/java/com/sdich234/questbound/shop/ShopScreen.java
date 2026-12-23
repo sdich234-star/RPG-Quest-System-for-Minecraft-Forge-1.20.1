@@ -19,6 +19,9 @@ public final class ShopScreen extends Screen {
     private static int pendingSlot = -1;
     private static boolean refreshPending;
     private static String notice = "";
+    private static long noticeStartedAt;
+    private static final long NOTICE_TOTAL_MS = 2000L;
+    private static final long NOTICE_FADE_MS = 250L;
     private final long screenTransitionStartedAt = System.currentTimeMillis();
 
     public ShopScreen() { super(Component.literal("Лавка Ксуров")); }
@@ -26,6 +29,7 @@ public final class ShopScreen extends Screen {
     public static void acceptSnapshot(ShopNetwork.ShopSnapshot value) {
         snapshot = value;
         notice = value.notice();
+        noticeStartedAt = notice.isBlank() ? 0L : System.currentTimeMillis();
         snapshotReceivedAt = System.currentTimeMillis();
         pendingSlot = -1;
         refreshPending = false;
@@ -138,8 +142,17 @@ public final class ShopScreen extends Screen {
 
         int refreshX = width / 2 - 104, refreshY = height - 68;
         if (!notice.isBlank()) {
-            int noticeColor = notice.startsWith("Недостаточно") ? 0xFFFF7777 : 0xFF9BE0A1;
-            g.drawCenteredString(font, notice, width / 2, refreshY - 14, noticeColor);
+            long noticeElapsed = System.currentTimeMillis() - noticeStartedAt;
+            if (noticeElapsed >= NOTICE_TOTAL_MS) {
+                notice = "";
+            } else {
+                float fade = Math.min(1.0F, Math.min(noticeElapsed / (float) NOTICE_FADE_MS,
+                        (NOTICE_TOTAL_MS - noticeElapsed) / (float) NOTICE_FADE_MS));
+                int alpha = Math.max(0, Math.min(255, (int) (fade * 255.0F)));
+                int noticeColor = notice.startsWith("Недостаточно") ? 0xFFFF7777 : 0xFF9BE0A1;
+                g.drawCenteredString(font, notice, width / 2, refreshY - 14,
+                        (alpha << 24) | (noticeColor & 0x00FFFFFF));
+            }
         }
         boolean refreshHovered = mouseX >= refreshX && mouseX <= refreshX + 208
                 && mouseY >= refreshY && mouseY <= refreshY + 20;

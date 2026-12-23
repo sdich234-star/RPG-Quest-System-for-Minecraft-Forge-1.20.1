@@ -1,0 +1,18 @@
+{
+  "title": "Дальняя дорога",
+  "description": "Пройди 1000 блоков, не сбиваясь с пути.",
+  "category": "exploration",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 1000
+    }
+  ]
+}

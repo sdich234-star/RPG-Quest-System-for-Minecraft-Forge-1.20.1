@@ -196,14 +196,14 @@ public final class QuestTreeScreen extends Screen {
                 if (selected) background = 0xFF59432B;
                 graphics.fill(cardX + 2, y + 2, cardX + cardW - 2, y + cardH - 2,
                         selected ? 0xFF3B3027 : 0xFF211F20);
-                drawCategoryFrame(graphics, cardX, y, cardW, cardH, quest.rarity());
+                drawCategoryFrame(graphics, cardX, y, cardW, cardH, quest.rarity(), selected);
                 if (quest.completed()) graphics.fill(cardX, y, cardX + cardW, y + cardH, 0x66000000);
                 if (!quest.active() && !quest.completed()) {
                     drawLockedCardOverlay(graphics, cardX, y, cardW, cardH);
                 }
-                drawOutlinedText(graphics, Component.literal(trim(quest.title(), cardW - 42)),
+                drawOutlinedText(graphics, Component.literal(trim(quest.title(), cardW - 46)),
                         cardX + 22, y + 8, quest.completed() ? 0xFF9A9A9A : TEXT,
-                        0xFF151219, 1.04F);
+                        0xFF151219, 1.08F);
                 String state = quest.completed()
                         ? Component.translatable("screen.questbound.completed").getString()
                         : quest.active()
@@ -274,8 +274,18 @@ public final class QuestTreeScreen extends Screen {
                         .map(ItemStack::new).orElse(ItemStack.EMPTY);
             }
 
+            String specialTarget = switch (objective.type()) {
+                case "questbound:travel_distance" -> "Пройденное расстояние";
+                case "questbound:visit_biome" -> "Разные биомы";
+                case "questbound:activate_waystone" -> "Путевой камень";
+                case "questbound:cast_spell" -> "irons_spellbooks:fireball".equals(objective.target())
+                        ? "Огненный шар" : "Лечение";
+                default -> null;
+            };
             Component targetName;
-            if (!targetStack.isEmpty()) {
+            if (specialTarget != null) {
+                graphics.drawString(font, specialTarget, textX, cursorY, TEXT, false);
+            } else if (!targetStack.isEmpty()) {
                 targetName = killObjective && entityName != null ? entityName : targetStack.getHoverName();
                 graphics.renderItem(targetStack, textX, cursorY - 4);
                 graphics.drawString(font, trim(targetName.getString(), panelWidth - 42),
@@ -298,14 +308,15 @@ public final class QuestTreeScreen extends Screen {
         }
 
         String reward = Component.translatable("screen.questbound.reward", selected.reward()).getString();
-        int rewardX = 16, rewardY = height - 58, rewardW = 232, rewardH = 36;
+        int rewardW = panelWidth - 20, rewardH = 30;
+        int rewardX = x + 10, rewardY = height - 58;
         graphics.fill(rewardX + 2, rewardY + 2, rewardX + rewardW - 2, rewardY + rewardH - 2, 0xF018121F);
         graphics.fill(rewardX + 3, rewardY, rewardX + rewardW - 3, rewardY + 2, 0xFF9B6BC0);
         graphics.fill(rewardX + 3, rewardY + rewardH - 2, rewardX + rewardW - 3, rewardY + rewardH, 0xFF4A355D);
         graphics.fill(rewardX, rewardY + 3, rewardX + 2, rewardY + rewardH - 3, 0xFF9B6BC0);
         graphics.fill(rewardX + rewardW - 2, rewardY + 3, rewardX + rewardW, rewardY + rewardH - 3, 0xFF4A355D);
-        drawKsuryIcon(graphics, rewardX + 9, rewardY + 13, 1);
-        graphics.drawString(font, reward, rewardX + 25, rewardY + 14, 0xFFE4C8FF, false);
+        drawKsuryIcon(graphics, rewardX + 9, rewardY + 10, 1);
+        graphics.drawString(font, reward, rewardX + 25, rewardY + 11, 0xFFE4C8FF, false);
     }
 
 
@@ -365,12 +376,16 @@ public final class QuestTreeScreen extends Screen {
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
-    private void drawCategoryFrame(GuiGraphics g, int x, int y, int w, int h, String rarity) {
+    private void drawCategoryFrame(GuiGraphics g, int x, int y, int w, int h, String rarity, boolean selected) {
         int color = rarityColor(rarity, System.currentTimeMillis());
-        g.fill(x + 2, y + 1, x + w - 2, y + 2, color);
-        g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, color);
-        g.fill(x + 1, y + 2, x + 2, y + h - 2, color);
-        g.fill(x + w - 2, y + 2, x + w - 1, y + h - 2, color);
+        int thickness = selected ? 3 : 1;
+        for (int i = 0; i < thickness; i++) {
+            g.fill(x + i + 1, y + i, x + w - i - 1, y + i + 1, color);
+            g.fill(x + i + 1, y + h - i - 1, x + w - i - 1, y + h - i, color);
+            g.fill(x + i, y + i + 1, x + i + 1, y + h - i - 1, color);
+            g.fill(x + w - i - 1, y + i + 1, x + w - i, y + h - i - 1, color);
+        }
+        if (selected) g.fill(x + 4, y + 4, x + w - 4, y + 5, 0x66FFFFFF);
     }
 
     /**

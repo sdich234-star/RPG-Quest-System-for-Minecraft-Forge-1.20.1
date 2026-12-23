@@ -1,0 +1,18 @@
+{
+  "title": "Кузнечное ремесло",
+  "description": "Создай стол кузнеца — важный инструмент для улучшения снаряжения.",
+  "category": "crafting",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:craft_item",
+      "target": "minecraft:smithing_table",
+      "count": 1
+    }
+  ]
+}

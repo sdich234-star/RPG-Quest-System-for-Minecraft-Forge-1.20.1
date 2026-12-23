@@ -1,0 +1,18 @@
+{
+  "title": "За горизонтом",
+  "description": "Пройди 1750 блоков в своих странствиях.",
+  "category": "exploration",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 1750
+    }
+  ]
+}

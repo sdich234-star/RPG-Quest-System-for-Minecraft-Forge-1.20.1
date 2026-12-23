@@ -18,17 +18,24 @@ public final class QuestCompletionToast {
     private static String rarity = "common";
     private static int reward;
     private static long shownAt;
+    private static String lastQuestKey = "";
+    private static long lastShownAt;
     private static final long TOTAL_MS = 6000L;
     private static final long FADE_MS = 250L;
 
     private QuestCompletionToast() {}
 
     public static void show(String questTitle, String questCategory, String questRarity, int ksuryReward) {
+        long now = System.currentTimeMillis();
+        String key = questCategory + ":" + questTitle;
+        if (key.equals(lastQuestKey) && now - lastShownAt < TOTAL_MS + 500L) return;
+        lastQuestKey = key;
+        lastShownAt = now;
         title = questTitle;
         category = questCategory;
         rarity = questRarity;
         reward = Math.max(0, ksuryReward);
-        shownAt = System.currentTimeMillis();
+        shownAt = now;
     }
 
     @SubscribeEvent
@@ -40,6 +47,7 @@ public final class QuestCompletionToast {
         long elapsed = System.currentTimeMillis() - shownAt;
         if (elapsed >= TOTAL_MS) {
             shownAt = 0L;
+            title = "";
             return;
         }
 

@@ -1,0 +1,18 @@
+{
+  "title": "Покоритель природы",
+  "description": "Посети пять разных биомов. Каждый биом засчитывается только один раз.",
+  "category": "exploration",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 40
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:visit_biome",
+      "target": "minecraft:biome",
+      "count": 5
+    }
+  ]
+}

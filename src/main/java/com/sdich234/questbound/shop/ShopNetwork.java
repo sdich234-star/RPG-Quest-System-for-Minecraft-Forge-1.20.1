@@ -100,7 +100,7 @@ public final class ShopNetwork {
                 ServerPlayer player = context.getSender();
                 if (player != null) {
                     boolean bought = ShopService.purchase(player, slot);
-                    sendSnapshot(player, bought ? "Покупка совершена!" : "Недостаточно Ксуров или товар недоступен.");
+                    sendSnapshot(player, bought ? "Покупка совершена" : "Недостаточно Ксуров");
                 }
             });
             context.setPacketHandled(true);
@@ -115,7 +115,7 @@ public final class ShopNetwork {
                 if (player != null) {
                     int price = ShopService.manualRefreshPrice(player);
                     boolean refreshed = ShopService.manualRefresh(player);
-                    sendSnapshot(player, refreshed ? "Ассортимент обновлён за " + price + " Ксуров." : "Недостаточно Ксуров для обновления. Нужно: " + price + ".");
+                    sendSnapshot(player, refreshed ? "Ассортимент обновлён за " + price + " Ксуров" : "Недостаточно Ксуров");
                 }
             });
             context.setPacketHandled(true);

@@ -172,6 +172,19 @@ public final class QuestEngine {
         }
     }
 
+    public static void onBiomeVisited(ServerPlayer player) {
+        advance(player, "questbound:visit_biome", new ResourceLocation("minecraft", "biome"), 1);
+    }
+
+    public static void onWaystoneActivated(ServerPlayer player) {
+        advance(player, "questbound:activate_waystone", new ResourceLocation("waystones", "waystone"), 1);
+    }
+
+    public static void onSpellCast(ServerPlayer player, String spellId) {
+        ResourceLocation target = ResourceLocation.tryParse(spellId);
+        if (target != null) advance(player, "questbound:cast_spell", target, 1);
+    }
+
     public static void onSpellMastered(ServerPlayer player) {
         advance(player, "questbound:spell_max_level", new ResourceLocation("irons_spellbooks", "spell"), 1);
     }

@@ -1,0 +1,18 @@
+{
+  "title": "Путешествие без границ",
+  "description": "Пройди 3000 блоков, преодолевая огромные расстояния.",
+  "category": "exploration",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:travel_distance",
+      "target": "minecraft:player",
+      "count": 3000
+    }
+  ]
+}
