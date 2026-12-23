@@ -490,8 +490,70 @@ public final class QuestTreeScreen extends Screen {
         g.fill(0, height * 2 / 3, width, height, withAlpha(ground, alpha));
         switch (category) {
             case "monster_hunt" -> drawHuntScene(g, alpha, far, mid, ground);
+            case "legacy" -> drawLegacyScene(g, alpha, far, mid, ground);
+            case "ice_abyss" -> drawIceAbyssScene(g, alpha);
+            case "born_of_chaos" -> drawChaosScene(g, alpha);
+            case "fantastic_beasts" -> drawFantasticBeastsScene(g, alpha);
             default -> drawHuntScene(g, alpha, far, mid, ground);
         }
+    }
+
+    private void drawIceAbyssScene(GuiGraphics g, int a) {
+        int horizon = height * 2 / 3;
+        for (int i = 0; i < 10; i++) {
+            int x = i * width / 9 - 18;
+            int peak = height / 3 + (i % 3) * 17;
+            g.fill(x, peak + 24, x + width / 6, horizon + 16, withAlpha(0xFF17445F, a));
+            g.fill(x + 12, peak, x + 20, peak + 35, withAlpha(0xFF6FC5E8, a));
+            g.fill(x + 5, peak + 18, x + 28, peak + 25, withAlpha(0xFF347F9F, a));
+        }
+        for (int i = 0; i < 8; i++) {
+            int x = (i * 97 + 23) % Math.max(1, width);
+            int y = height / 5 + (i * 31) % Math.max(1, height / 2);
+            g.fill(x, y, x + 2, y + 9, withAlpha(0xFFBDEEFF, a));
+            g.fill(x - 3, y + 3, x + 5, y + 6, withAlpha(0xFF79C9EA, a));
+        }
+        g.fill(0, horizon + 10, width, height, withAlpha(0xFFB7DCEB, a));
+        g.fill(width / 3, horizon + 25, width * 2 / 3, horizon + 32, withAlpha(0xFF6FAFCB, a));
+    }
+
+    private void drawChaosScene(GuiGraphics g, int a) {
+        int horizon = height * 2 / 3;
+        for (int i = 0; i < 8; i++) {
+            int x = i * width / 7 - 20;
+            int peak = height / 3 + (i % 3) * 15;
+            g.fill(x, peak + 25, x + width / 5, horizon + 18, withAlpha(0xFF241316, a));
+            g.fill(x + 20, peak + 7, x + 28, peak + 31, withAlpha(0xFF8F302C, a));
+            g.fill(x + 10, peak + 30, x + 42, peak + 37, withAlpha(0xFF5C211F, a));
+        }
+        g.fill(0, horizon + 10, width, height, withAlpha(0xFF1B1114, a));
+        for (int i = 0; i < 15; i++) {
+            int x = (i * 61 + 17) % Math.max(1, width);
+            int y = horizon + 12 + (i * 19) % Math.max(1, height / 3);
+            g.fill(x, y, x + 8, y + 2, withAlpha(0xFFE04A32, a));
+            g.fill(x + 2, y - 3, x + 5, y + 4, withAlpha(0xFFFF9A42, a));
+        }
+        g.fill(width / 2 - 24, horizon - 40, width / 2 + 24, horizon + 22, withAlpha(0xFF090A0E, a));
+        g.fill(width / 2 - 8, horizon - 22, width / 2 - 3, horizon - 12, withAlpha(0xFFFF4B35, a));
+        g.fill(width / 2 + 4, horizon - 22, width / 2 + 9, horizon - 12, withAlpha(0xFFFF4B35, a));
+    }
+
+    private void drawFantasticBeastsScene(GuiGraphics g, int a) {
+        int horizon = height * 2 / 3;
+        for (int i = 0; i < 11; i++) {
+            int x = i * width / 10 - 12;
+            int top = height / 5 + (i % 4) * 12;
+            g.fill(x + 8, top + 32, x + 17, height, withAlpha(0xFF303A43, a));
+            g.fill(x, top + 18, x + 25, top + 44, withAlpha(0xFF65727B, a));
+            g.fill(x + 4, top, x + 21, top + 27, withAlpha(0xFF9AA5AD, a));
+        }
+        int cx = width / 2;
+        g.fill(cx - 65, horizon - 42, cx + 65, horizon + 22, withAlpha(0xFF252C33, a));
+        g.fill(cx - 42, horizon - 64, cx - 18, horizon - 26, withAlpha(0xFF89949D, a));
+        g.fill(cx + 18, horizon - 64, cx + 42, horizon - 26, withAlpha(0xFF89949D, a));
+        g.fill(cx - 22, horizon - 8, cx - 10, horizon + 2, withAlpha(0xFFE9F0F4, a));
+        g.fill(cx + 10, horizon - 8, cx + 22, horizon + 2, withAlpha(0xFFE9F0F4, a));
+        g.fill(0, horizon + 26, width, height, withAlpha(0xFFB6C0C7, a));
     }
 
     private void drawSceneOverlay(GuiGraphics g) {
