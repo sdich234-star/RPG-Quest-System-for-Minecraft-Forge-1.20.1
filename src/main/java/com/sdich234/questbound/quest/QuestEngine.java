@@ -28,7 +28,8 @@ public final class QuestEngine {
             changed = false;
             for (QuestDefinition quest : QuestRegistry.all()) {
                 if (quest.hidden() || QuestPlayerData.isActive(player, quest.id())
-                        || QuestPlayerData.isCompleted(player, quest.id())) {
+                        || QuestPlayerData.isCompleted(player, quest.id())
+                        || isLockedCategory(player, quest.category())) {
                     continue;
                 }
 
@@ -49,6 +50,22 @@ public final class QuestEngine {
                 }
             }
         } while (changed);
+    }
+
+    private static boolean isLockedCategory(ServerPlayer player, String category) {
+        if (!List.of("ice_abyss", "born_of_chaos", "fantastic_beasts", "legacy").contains(category)) {
+            return false;
+        }
+        for (String baseCategory : List.of("monster_hunt", "magic", "crafting", "exploration")) {
+            boolean found = false;
+            for (QuestDefinition candidate : QuestRegistry.all()) {
+                if (!baseCategory.equals(candidate.category())) continue;
+                found = true;
+                if (!QuestPlayerData.isCompleted(player, candidate.id())) return true;
+            }
+            if (!found) return true;
+        }
+        return false;
     }
 
     public static void onEntityKilled(ServerPlayer player, ResourceLocation entityId) {
