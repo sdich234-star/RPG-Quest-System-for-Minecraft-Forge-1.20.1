@@ -30,6 +30,15 @@ public final class ShopCatalog {
             new Entry("mowziesmobs:blowgun", "rare", 100, 8),
             new Entry("mowziesmobs:glowing_jelly", "rare", 80, 9),
             new Entry("mowziesmobs:umvuthana_mask_fury", "rare", 92, 8),
+            new Entry("mowziesmobs:umvuthana_mask_fear", "rare", 90, 8),
+            new Entry("mowziesmobs:umvuthana_mask_bliss", "rare", 90, 8),
+            new Entry("mowziesmobs:umvuthana_mask_misery", "rare", 94, 8),
+            new Entry("mowziesmobs:umvuthana_mask_faith", "rare", 96, 7),
+            new Entry("mowziesmobs:elokosa_paw_full", "rare", 88, 8),
+            new Entry("mowziesmobs:elokosa_paw_gibbous", "rare", 88, 8),
+            new Entry("mowziesmobs:elokosa_paw_half", "rare", 88, 8),
+            new Entry("mowziesmobs:elokosa_paw_crescent", "rare", 90, 7),
+            new Entry("mowziesmobs:elokosa_paw_new", "rare", 92, 7),
             new Entry("mowziesmobs:ice_crystal", "legendary", 450, 3),
             new Entry("mowziesmobs:earthrend_gauntlet", "legendary", 450, 3),
 
@@ -41,6 +50,7 @@ public final class ShopCatalog {
 
             // Cataclysm: non-boss crafting material only. Boss relics are not sold.
             new Entry("cataclysm:ancient_metal_ingot", "uncommon", 42, 12),
+            new Entry("born_in_chaos_v1:pieceofdarkmetal", "rare", 88, 8),
 
             // Iron's Spells 'n Spellbooks: inks, materials and equipment.
             new Entry("irons_spellbooks:arcane_essence", "common", 28, 16),
