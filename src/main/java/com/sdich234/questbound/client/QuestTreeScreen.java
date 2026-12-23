@@ -368,8 +368,8 @@ public final class QuestTreeScreen extends Screen {
         int chainGlint = 0xFFD1D9E3;
 
         // Three interlocked pixel-art chain links running across the category name.
-        int[] linkX = {x + 61, x + 70, x + 79};
-        int[] linkY = {y + 8, y + 6, y + 8};
+        int[] linkX = {x + 61, x + 70, x + 79, x + 88, x + 97, x + 106};
+        int[] linkY = {y + 8, y + 6, y + 8, y + 6, y + 8, y + 6};
         for (int i = 0; i < linkX.length; i++) {
             int lx = linkX[i], ly = linkY[i];
             g.fill(lx, ly, lx + 7, ly + 7, chainShadow);

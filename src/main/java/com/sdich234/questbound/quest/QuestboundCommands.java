@@ -27,6 +27,7 @@ import java.util.Collection;
  * /questbound ksur clear <targets>
  * /questbound ksur add <targets> <amount>
  * /questbound quest <targets> clear
+ * /questbound quest <targets> full
  */
 @Mod.EventBusSubscriber(modid = "questbound", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QuestboundCommands {
