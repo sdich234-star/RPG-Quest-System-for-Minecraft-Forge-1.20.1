@@ -1,6 +1,6 @@
 {
   "title": "За горизонтом",
-  "description": "Пройди 1750 блоков в своих странствиях.",
+  "description": "Пройди 3500 блоков в своих странствиях.",
   "category": "exploration",
   "rarity": "epic",
   "hidden": false,
@@ -12,7 +12,7 @@
     {
       "type": "questbound:travel_distance",
       "target": "minecraft:player",
-      "count": 1750
+      "count": 3500
     }
   ]
 }

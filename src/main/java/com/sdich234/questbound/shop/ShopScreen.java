@@ -62,7 +62,7 @@ public final class ShopScreen extends Screen {
         List<ShopNetwork.ShopItem> items = data.items();
         int gap = 10;
         int cardW = Math.max(100, (width - 72 - gap * 2) / 3);
-        int cardH = Math.max(142, (height - 208) / 2);
+        int cardH = Math.max(156, (height - 208) / 2);
         int startX = (width - (cardW * 3 + gap * 2)) / 2;
         int startY = 62;
         int elapsedTicks = (int) Math.max(0, (System.currentTimeMillis() - snapshotReceivedAt) / 50L);
@@ -79,10 +79,10 @@ public final class ShopScreen extends Screen {
             ItemStack stack = id == null ? ItemStack.EMPTY
                     : BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
             if (!stack.isEmpty()) {
-                int iconX = x + (cardW - 45) / 2;
+                int iconX = x + (cardW - 54) / 2;
                 g.pose().pushPose();
-                g.pose().translate(iconX, y + 5, 0);
-                g.pose().scale(2.8F, 2.8F, 1.0F);
+                g.pose().translate(iconX, y + 4, 0);
+                g.pose().scale(3.35F, 3.35F, 1.0F);
                 g.renderItem(stack, 0, 0);
                 g.pose().popPose();
                 if (hovered) g.renderTooltip(font, stack, mouseX, mouseY);
@@ -90,17 +90,17 @@ public final class ShopScreen extends Screen {
 
             String name = stack.isEmpty() ? item.id() : stack.getHoverName().getString();
             g.pose().pushPose();
-            g.pose().translate(x + cardW / 2.0, y + 57, 0);
+            g.pose().translate(x + cardW / 2.0, y + 66, 0);
             g.pose().scale(1.20F, 1.20F, 1.0F);
             g.drawCenteredString(font, trim(name, Math.max(1, (int) ((cardW - 16) / 1.20F))), 0, 0, 0xFFE8E1EA);
             g.pose().popPose();
 
             g.pose().pushPose();
-            g.pose().translate(x + cardW / 2.0, y + 78, 0);
+            g.pose().translate(x + cardW / 2.0, y + 87, 0);
             g.pose().scale(1.16F, 1.16F, 1.0F);
             g.drawCenteredString(font, rarityName(item.rarity()), 0, 0, rarityColor(item.rarity(), System.currentTimeMillis()));
             g.pose().popPose();
-            g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 99, 0xFFE4C8FF);
+            g.drawCenteredString(font, item.price() + " Ксуров", x + cardW / 2, y + 108, 0xFFE4C8FF);
 
             boolean locked = item.lockTicks() > elapsedTicks;
             boolean cannotBuy = locked || data.balance() < item.price() || pendingSlot == i;

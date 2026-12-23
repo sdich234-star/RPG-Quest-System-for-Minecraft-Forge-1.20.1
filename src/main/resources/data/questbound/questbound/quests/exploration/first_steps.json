@@ -1,6 +1,6 @@
 {
   "title": "Первые шаги",
-  "description": "Пройди 500 блоков и открой для себя новые места.",
+  "description": "Пройди 1000 блоков и открой для себя новые места.",
   "category": "exploration",
   "rarity": "common",
   "hidden": false,
@@ -12,7 +12,7 @@
     {
       "type": "questbound:travel_distance",
       "target": "minecraft:player",
-      "count": 500
+      "count": 1000
     }
   ]
 }

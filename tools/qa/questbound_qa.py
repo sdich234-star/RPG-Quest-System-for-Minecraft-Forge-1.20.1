@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only static QA checks for Questbound quest datapack files."""
+"""Read-only static QA checks for Grandfantasy quest datapack files."""
 from __future__ import annotations
 import json
 import re
@@ -100,7 +100,7 @@ def main():
                 if isinstance(prereq, str) and RESOURCE_ID.fullmatch(prereq) and prereq not in known_ids:
                     fail(path, f"Prerequisite does not match a quest file: {prereq}")
 
-    print(f"Questbound QA: checked {len(files)} quest files.")
+    print(f"Grandfantasy QA: checked {len(files)} quest files.")
     print(f"Errors: {len(errors)}")
     if errors:
         print("Result: FAILED")

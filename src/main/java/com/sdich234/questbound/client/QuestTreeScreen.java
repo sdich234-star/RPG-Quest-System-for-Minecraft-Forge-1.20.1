@@ -147,12 +147,14 @@ public final class QuestTreeScreen extends Screen {
             boolean locked = isLockedCategory(category);
             if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
             drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
-            int lockedText = darken(categoryAccent(category), 105);
-            drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
-                    sideX + 30, y + 2, locked ? lockedText : selected ? categoryAccent(category) : TEXT,
-                    selected ? 0xFF241A29 : 0xFF17191D,
-                    locked ? darken(categoryAccent(category), 125) : categoryAccent(category));
-            if (locked) drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
+            if (locked) {
+                // Keep the emblem visible, but completely cover the category name until unlock.
+                drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
+            } else {
+                drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
+                        sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
+                        selected ? 0xFF241A29 : 0xFF17191D, categoryAccent(category));
+            }
         }
 
         int centerX = 166;
@@ -361,41 +363,49 @@ public final class QuestTreeScreen extends Screen {
      * The title itself is darkened by the caller; this overlay stays crisp and legible.
      */
     private void drawLockedCategoryOverlay(GuiGraphics g, int x, int y, int w, int h) {
-        int chainShadow = 0xFF080A0E;
-        int chainDark = 0xFF252D38;
-        int chainMetal = 0xFF586575;
-        int chainEdge = 0xFF9BA8B8;
-        int chainGlint = 0xFFD1D9E3;
+        int cx = x + w / 2;
+        int cy = y + h / 2;
+        int shadow = 0xFF080A0E;
+        int dark = 0xFF252D38;
+        int metal = 0xFF586575;
+        int edge = 0xFF9BA8B8;
+        int glint = 0xFFD1D9E3;
 
-        // Three interlocked pixel-art chain links running across the category name.
-        int[] linkX = {x + 61, x + 70, x + 79, x + 88, x + 97, x + 106};
-        int[] linkY = {y + 8, y + 6, y + 8, y + 6, y + 8, y + 6};
-        for (int i = 0; i < linkX.length; i++) {
-            int lx = linkX[i], ly = linkY[i];
-            g.fill(lx, ly, lx + 7, ly + 7, chainShadow);
-            g.fill(lx + 1, ly - 1, lx + 6, ly + 6, chainMetal);
-            g.fill(lx + 2, ly, lx + 5, ly + 5, chainDark);
-            g.fill(lx + 2, ly, lx + 4, ly + 1, chainGlint);
-            g.fill(lx + 1, ly + 1, lx + 2, ly + 4, chainEdge);
-            g.fill(lx + 4, ly + 4, lx + 6, ly + 6, chainShadow);
+        // Hide every pixel of the title area before drawing the lock and chains.
+        g.fill(x + 25, y + 2, x + w - 3, y + h - 2, 0xFF15171D);
+
+        // Two separate iron chains extend from the centered lock to opposite edges.
+        for (int px = x + 28, n = 0; px < cx - 10; px += 7, n++) {
+            int py = cy - 3 + (n % 2);
+            g.fill(px, py - 2, px + 7, py + 4, shadow);
+            g.fill(px + 1, py - 1, px + 6, py + 3, metal);
+            g.fill(px + 2, py - 1, px + 5, py + 2, dark);
+            g.fill(px + 2, py - 1, px + 4, py, glint);
+            g.fill(px + 1, py, px + 2, py + 2, edge);
+        }
+        for (int px = cx + 10, n = 0; px < x + w - 5; px += 7, n++) {
+            int py = cy - 3 + (n % 2);
+            g.fill(px, py - 2, px + 7, py + 4, shadow);
+            g.fill(px + 1, py - 1, px + 6, py + 3, metal);
+            g.fill(px + 2, py - 1, px + 5, py + 2, dark);
+            g.fill(px + 2, py - 1, px + 4, py, glint);
+            g.fill(px + 1, py, px + 2, py + 2, edge);
         }
 
-        // Lock shackle and bevelled iron body.
-        int cx = x + w - 15;
-        g.fill(cx - 5, y + 2, cx + 5, y + 14, chainShadow);
-        g.fill(cx - 4, y + 3, cx - 2, y + 10, chainEdge);
-        g.fill(cx - 1, y + 2, cx + 2, y + 10, chainMetal);
-        g.fill(cx + 3, y + 4, cx + 4, y + 10, chainDark);
-        g.fill(cx - 2, y + 4, cx + 2, y + 8, chainDark);
-        g.fill(cx - 7, y + 9, cx + 7, y + 21, chainShadow);
-        g.fill(cx - 6, y + 10, cx + 5, y + 19, chainMetal);
-        g.fill(cx - 5, y + 10, cx + 3, y + 12, chainGlint);
-        g.fill(cx - 5, y + 12, cx + 4, y + 18, 0xFF3B4654);
-        g.fill(cx + 4, y + 12, cx + 6, y + 19, chainDark);
-        g.fill(cx - 5, y + 13, cx - 4, y + 17, chainEdge);
+        // Centered beveled padlock.
+        g.fill(cx - 6, y + 1, cx + 6, y + 13, shadow);
+        g.fill(cx - 4, y + 3, cx - 2, y + 9, edge);
+        g.fill(cx - 1, y + 2, cx + 3, y + 9, metal);
+        g.fill(cx + 3, y + 4, cx + 5, y + 9, dark);
+        g.fill(cx - 2, y + 4, cx + 2, y + 8, 0xFF11151B);
+        g.fill(cx - 8, y + 9, cx + 8, y + 22, shadow);
+        g.fill(cx - 7, y + 10, cx + 7, y + 20, metal);
+        g.fill(cx - 6, y + 10, cx + 5, y + 12, glint);
+        g.fill(cx - 6, y + 12, cx + 6, y + 19, 0xFF3B4654);
+        g.fill(cx - 5, y + 13, cx - 4, y + 18, edge);
+        g.fill(cx + 5, y + 13, cx + 6, y + 19, dark);
         g.fill(cx - 1, y + 13, cx + 2, y + 16, 0xFF11151B);
-        g.fill(cx, y + 15, cx + 1, y + 18, 0xFF11151B);
-        g.fill(cx - 4, y + 18, cx + 4, y + 19, chainShadow);
+        g.fill(cx, y + 16, cx + 1, y + 19, 0xFF11151B);
     }
 
     private void drawScreenTransition(GuiGraphics graphics) {
@@ -830,7 +840,7 @@ public final class QuestTreeScreen extends Screen {
             case "crafting" -> 0xFFD2B48C;
             case "legacy" -> 0xFFE0A33C;
             case "ice_abyss" -> 0xFF5ABCEB;
-            case "born_of_chaos" -> 0xFFB63A3A;
+            case "born_of_chaos" -> 0xFFE32626;
             case "fantastic_beasts" -> 0xFFD8DDE4;
             default -> 0xFFE5E1DA;
         };
@@ -958,15 +968,24 @@ public final class QuestTreeScreen extends Screen {
                 g.fill(x+7*scale,y+7*scale,x+9*scale,y+10*scale,light);
             }
             case "monster_hunt" -> {
-                // Beast head with horns, eyes and jaw.
-                g.fill(x+5*scale,y+4*scale,x+11*scale,y+12*scale,a);
-                g.fill(x+2*scale,y+2*scale,x+5*scale,y+7*scale,shade);
-                g.fill(x+11*scale,y+2*scale,x+14*scale,y+7*scale,shade);
-                g.fill(x+4*scale,y+3*scale,x+6*scale,y+6*scale,light);
-                g.fill(x+10*scale,y+3*scale,x+12*scale,y+6*scale,light);
-                g.fill(x+5*scale,y+7*scale,x+7*scale,y+9*scale,0xFFFFD6A0);
-                g.fill(x+9*scale,y+7*scale,x+11*scale,y+9*scale,0xFFFFD6A0);
-                g.fill(x+6*scale,y+11*scale,x+10*scale,y+13*scale,shade);
+                // Layered horned beast mask with a jaw, cheek plates and glowing eyes.
+                g.fill(x+3*scale,y+2*scale,x+6*scale,y+7*scale,shadow);
+                g.fill(x+10*scale,y+2*scale,x+13*scale,y+7*scale,shadow);
+                g.fill(x+4*scale,y+2*scale,x+5*scale,y+6*scale,light);
+                g.fill(x+11*scale,y+2*scale,x+12*scale,y+6*scale,light);
+                g.fill(x+5*scale,y+4*scale,x+11*scale,y+12*scale,shadow);
+                g.fill(x+6*scale,y+4*scale,x+10*scale,y+11*scale,shade);
+                g.fill(x+6*scale,y+5*scale,x+10*scale,y+9*scale,a);
+                g.fill(x+5*scale,y+7*scale,x+7*scale,y+9*scale,0xFFFFD47A);
+                g.fill(x+9*scale,y+7*scale,x+11*scale,y+9*scale,0xFFFFD47A);
+                g.fill(x+6*scale,y+7*scale,x+7*scale,y+8*scale,shadow);
+                g.fill(x+10*scale,y+7*scale,x+11*scale,y+8*scale,shadow);
+                g.fill(x+4*scale,y+9*scale,x+6*scale,y+12*scale,shade);
+                g.fill(x+10*scale,y+9*scale,x+12*scale,y+12*scale,shade);
+                g.fill(x+6*scale,y+10*scale,x+10*scale,y+14*scale,shadow);
+                g.fill(x+7*scale,y+11*scale,x+9*scale,y+13*scale,light);
+                g.fill(x+7*scale,y+13*scale,x+8*scale,y+14*scale,0xFFE9DCC4);
+                g.fill(x+9*scale,y+13*scale,x+10*scale,y+14*scale,0xFFE9DCC4);
             }
             case "combat" -> {
                 // Crossed blades with bright edges and dark grips.
@@ -979,31 +998,53 @@ public final class QuestTreeScreen extends Screen {
                 g.fill(x+7*scale,y+6*scale,x+9*scale,y+9*scale,a);
             }
             case "magic" -> {
-                // Rune crystal with a glowing core.
-                g.fill(x+6*scale,y+2*scale,x+10*scale,y+4*scale,light);
-                g.fill(x+4*scale,y+4*scale,x+12*scale,y+10*scale,a);
-                g.fill(x+6*scale,y+10*scale,x+10*scale,y+13*scale,shade);
-                g.fill(x+7*scale,y+4*scale,x+9*scale,y+10*scale,light);
-                g.fill(x+2*scale,y+6*scale,x+4*scale,y+8*scale,light);
-                g.fill(x+12*scale,y+6*scale,x+14*scale,y+8*scale,light);
+                // Faceted arcane crystal, rune core and orbiting sparks.
+                g.fill(x+7*scale,y+1*scale,x+9*scale,y+3*scale,shadow);
+                g.fill(x+5*scale,y+3*scale,x+11*scale,y+11*scale,shadow);
+                g.fill(x+6*scale,y+3*scale,x+10*scale,y+10*scale,shade);
+                g.fill(x+7*scale,y+2*scale,x+9*scale,y+4*scale,0xFFE8D8FF);
+                g.fill(x+6*scale,y+4*scale,x+10*scale,y+9*scale,a);
+                g.fill(x+7*scale,y+4*scale,x+8*scale,y+9*scale,light);
+                g.fill(x+9*scale,y+5*scale,x+10*scale,y+8*scale,0xFFD9B8FF);
+                g.fill(x+6*scale,y+9*scale,x+10*scale,y+12*scale,shade);
+                g.fill(x+7*scale,y+12*scale,x+9*scale,y+14*scale,shadow);
+                g.fill(x+2*scale,y+5*scale,x+4*scale,y+7*scale,light);
+                g.fill(x+12*scale,y+5*scale,x+14*scale,y+7*scale,light);
+                g.fill(x+3*scale,y+3*scale,x+4*scale,y+4*scale,0xFFFFFFFF);
+                g.fill(x+12*scale,y+10*scale,x+13*scale,y+11*scale,0xFFD9B8FF);
+                g.fill(x+7*scale,y+6*scale,x+9*scale,y+8*scale,0xFFF4E8FF);
             }
             case "exploration" -> {
-                // Compass with four points and a central needle.
-                g.fill(x+7*scale,y+2*scale,x+9*scale,y+5*scale,light);
-                g.fill(x+7*scale,y+11*scale,x+9*scale,y+14*scale,shade);
-                g.fill(x+2*scale,y+7*scale,x+5*scale,y+9*scale,shade);
-                g.fill(x+11*scale,y+7*scale,x+14*scale,y+9*scale,light);
-                g.fill(x+5*scale,y+5*scale,x+11*scale,y+11*scale,a);
-                g.fill(x+7*scale,y+5*scale,x+9*scale,y+9*scale,light);
-                g.fill(x+8*scale,y+8*scale,x+10*scale,y+11*scale,shade);
+                // Ornate compass rose with a metal rim, cardinal points and split needle.
+                g.fill(x+6*scale,y+3*scale,x+10*scale,y+13*scale,shadow);
+                g.fill(x+3*scale,y+6*scale,x+13*scale,y+10*scale,shadow);
+                g.fill(x+5*scale,y+5*scale,x+11*scale,y+11*scale,shade);
+                g.fill(x+6*scale,y+6*scale,x+10*scale,y+10*scale,a);
+                g.fill(x+7*scale,y+1*scale,x+9*scale,y+6*scale,light);
+                g.fill(x+7*scale,y+10*scale,x+9*scale,y+15*scale,shade);
+                g.fill(x+1*scale,y+7*scale,x+6*scale,y+9*scale,shade);
+                g.fill(x+10*scale,y+7*scale,x+15*scale,y+9*scale,light);
+                g.fill(x+7*scale,y+5*scale,x+9*scale,y+9*scale,0xFFE8F0D8);
+                g.fill(x+8*scale,y+8*scale,x+10*scale,y+12*scale,0xFF2C4930);
+                g.fill(x+7*scale,y+2*scale,x+8*scale,y+5*scale,0xFFFFFFFF);
+                g.fill(x+11*scale,y+7*scale,x+14*scale,y+8*scale,0xFFC7E0A7);
+                g.fill(x+4*scale,y+4*scale,x+5*scale,y+5*scale,light);
+                g.fill(x+11*scale,y+11*scale,x+12*scale,y+12*scale,shade);
             }
             case "crafting" -> {
-                // Hammer and anvil.
-                g.fill(x+3*scale,y+3*scale,x+11*scale,y+6*scale,light);
-                g.fill(x+9*scale,y+5*scale,x+11*scale,y+12*scale,a);
-                g.fill(x+5*scale,y+7*scale,x+8*scale,y+12*scale,shade);
-                g.fill(x+3*scale,y+11*scale,x+13*scale,y+14*scale,light);
-                g.fill(x+5*scale,y+12*scale,x+11*scale,y+13*scale,a);
+                // Heavy blacksmith hammer above a layered anvil, with a bright steel edge.
+                g.fill(x+3*scale,y+2*scale,x+12*scale,y+6*scale,shadow);
+                g.fill(x+4*scale,y+3*scale,x+11*scale,y+5*scale,light);
+                g.fill(x+4*scale,y+2*scale,x+7*scale,y+4*scale,0xFFFFE0B0);
+                g.fill(x+9*scale,y+3*scale,x+12*scale,y+6*scale,shade);
+                g.fill(x+8*scale,y+5*scale,x+10*scale,y+11*scale,shadow);
+                g.fill(x+7*scale,y+6*scale,x+9*scale,y+11*scale,0xFF8A5A36);
+                g.fill(x+8*scale,y+7*scale,x+9*scale,y+10*scale,0xFFD7B18A);
+                g.fill(x+3*scale,y+10*scale,x+13*scale,y+13*scale,shadow);
+                g.fill(x+2*scale,y+10*scale,x+14*scale,y+12*scale,light);
+                g.fill(x+4*scale,y+12*scale,x+12*scale,y+14*scale,shade);
+                g.fill(x+5*scale,y+12*scale,x+11*scale,y+13*scale,0xFFE8C99D);
+                g.fill(x+6*scale,y+14*scale,x+10*scale,y+15*scale,shadow);
             }
             case "legacy" -> {
                 // Gilded titan crown.

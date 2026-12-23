@@ -1,4 +1,4 @@
-name: Build Questbound
+name: Build Grandfantasy
 
 on:
   push:
@@ -38,5 +38,5 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Questbound
+          name: Grandfantasy
           path: build/libs/*.jar

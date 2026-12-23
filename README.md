@@ -1,4 +1,4 @@
-# Questbound
+# Grandfantasy
 
 RPG quest system for Minecraft Forge 1.20.1.
 
@@ -18,8 +18,8 @@ Implemented:
 - client screen with nine quest categories, selectable quest nodes, objective progress bars, rewards, and Ksury balance;
 - server-to-client quest snapshot packet; the server remains authoritative for quest progress and rewards;
 - progress and currency inspection commands:
-  - `/questbound balance`
-  - `/questbound progress`
+  - `/grandfantasy balance`
+  - `/grandfantasy progress`
 - GitHub Actions build workflow.
 
 The current bundled datapack contains the initial "Первые шаги" story quest. The interface automatically displays additional quest definitions added through datapacks. The full authored campaign, branching content, HUD, parties, Guardian NPC and shop, offline group rewards, and optional integrations with other mods remain planned.
@@ -43,7 +43,7 @@ The mod JAR will be in `build/libs/`.
 Quest files use this path:
 
 ```text
-data/<namespace>/questbound/quests/<quest-path>.json
+data/<namespace>/grandfantasy/quests/<quest-path>.json
 ```
 
 Example:

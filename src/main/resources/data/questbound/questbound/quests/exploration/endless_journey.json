@@ -1,6 +1,6 @@
 {
   "title": "Путешествие без границ",
-  "description": "Пройди 3000 блоков, преодолевая огромные расстояния.",
+  "description": "Пройди 6000 блоков, преодолевая огромные расстояния.",
   "category": "exploration",
   "rarity": "legendary",
   "hidden": false,
@@ -12,7 +12,7 @@
     {
       "type": "questbound:travel_distance",
       "target": "minecraft:player",
-      "count": 3000
+      "count": 6000
     }
   ]
 }

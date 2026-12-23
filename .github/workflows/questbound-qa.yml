@@ -1,4 +1,4 @@
-name: Questbound QA
+name: Grandfantasy QA
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: questbound-qa-${{ github.ref }}
+  group: grandfantasy-qa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

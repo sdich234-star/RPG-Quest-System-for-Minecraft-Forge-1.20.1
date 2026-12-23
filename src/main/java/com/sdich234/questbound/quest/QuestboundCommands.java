@@ -20,14 +20,14 @@ import java.util.Collection;
  * Questbound commands.
  *
  * Player information:
- * /questbound balance
- * /questbound progress
+ * /grandfantasy balance
+ * /grandfantasy progress
  *
  * Operator-only administration:
- * /questbound ksur clear <targets>
- * /questbound ksur add <targets> <amount>
- * /questbound quest <targets> clear
- * /questbound quest <targets> full
+ * /grandfantasy ksur clear <targets>
+ * /grandfantasy ksur add <targets> <amount>
+ * /grandfantasy quest <targets> clear
+ * /grandfantasy quest <targets> full
  */
 @Mod.EventBusSubscriber(modid = "questbound", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QuestboundCommands {
@@ -36,7 +36,7 @@ public final class QuestboundCommands {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("questbound")
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("grandfantasy")
                 .then(Commands.literal("balance")
                         .executes(context -> showBalance(context.getSource())))
                 .then(Commands.literal("progress")
@@ -121,7 +121,7 @@ public final class QuestboundCommands {
         var active = QuestPlayerData.getActiveQuestIds(player);
         var completed = QuestPlayerData.getCompletedQuestIds(player);
 
-        source.sendSuccess(() -> Component.literal("§6Questbound §7— активных: §f"
+        source.sendSuccess(() -> Component.literal("§6Grandfantasy §7— активных: §f"
                 + active.size() + "§7, завершено: §f" + completed.size()), false);
 
         if (active.isEmpty()) {

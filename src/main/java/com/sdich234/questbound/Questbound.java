@@ -28,7 +28,7 @@ public final class Questbound {
                 .addListener(this::commonSetup);
 
         MinecraftForge.EVENT_BUS.register(this);
-        LOGGER.info("Questbound is initializing.");
+        LOGGER.info("Grandfantasy is initializing.");
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -37,7 +37,7 @@ public final class Questbound {
             ShopNetwork.register();
             registerOptionalSpellCastListener();
         });
-        LOGGER.info("Questbound common setup complete.");
+        LOGGER.info("Grandfantasy common setup complete.");
     }
 
     private void registerOptionalSpellCastListener() {
@@ -47,7 +47,7 @@ public final class Questbound {
                     "addListener", EventPriority.class, boolean.class, Class.class, Consumer.class);
             Consumer<Object> listener = QuestEvents::onOptionalSpellCast;
             addListener.invoke(MinecraftForge.EVENT_BUS, EventPriority.NORMAL, false, eventType, listener);
-            LOGGER.info("Questbound registered Iron's Spells spell-cast tracking.");
+            LOGGER.info("Grandfantasy registered Iron's Spells spell-cast tracking.");
         } catch (ClassNotFoundException ignored) {
             LOGGER.debug("Iron's Spells 'n Spellbooks is not installed; spell-cast quests will remain inactive.");
         } catch (ReflectiveOperationException exception) {
