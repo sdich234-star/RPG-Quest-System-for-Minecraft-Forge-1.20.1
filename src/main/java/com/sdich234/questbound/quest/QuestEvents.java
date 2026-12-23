@@ -3,6 +3,8 @@ package com.sdich234.questbound.quest;
 import com.sdich234.questbound.Questbound;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -26,6 +28,9 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 @Mod.EventBusSubscriber(modid = Questbound.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QuestEvents {
+    private static final TagKey<Biome> AQUAMIRAE_ICE_MAZE =
+            TagKey.create(Registries.BIOME, new ResourceLocation("aquamirae", "ice_maze"));
+
     private QuestEvents() {
     }
 
@@ -81,8 +86,13 @@ public final class QuestEvents {
 
 
     private static void trackBiome(ServerPlayer player, CompoundTag data) {
-        ResourceLocation biomeId = player.serverLevel().getBiome(player.blockPosition())
-                .unwrapKey().map(key -> key.location()).orElse(null);
+        var biomeHolder = player.serverLevel().getBiome(player.blockPosition());
+        if (biomeHolder.is(AQUAMIRAE_ICE_MAZE) && !data.getBoolean("visited_aquamirae_ice_maze")) {
+            data.putBoolean("visited_aquamirae_ice_maze", true);
+            QuestEngine.onBiomeVisited(player, new ResourceLocation("aquamirae", "ice_maze"));
+        }
+
+        ResourceLocation biomeId = biomeHolder.unwrapKey().map(key -> key.location()).orElse(null);
         if (biomeId == null) return;
         ListTag visited = data.getList("visited_biomes", Tag.TAG_STRING);
         String id = biomeId.toString();

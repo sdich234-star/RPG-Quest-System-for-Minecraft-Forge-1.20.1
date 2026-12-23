@@ -148,8 +148,9 @@ public final class QuestTreeScreen extends Screen {
             if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
             drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
             if (locked) {
-                // Keep the emblem visible, but completely cover the category name until unlock.
+                // Darken the entire locked row, then restore its emblem above the overlay.
                 drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
+                drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
             } else {
                 drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
                         sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
@@ -363,6 +364,8 @@ public final class QuestTreeScreen extends Screen {
      * The title itself is darkened by the caller; this overlay stays crisp and legible.
      */
     private void drawLockedCategoryOverlay(GuiGraphics g, int x, int y, int w, int h) {
+        // A deep charcoal fill separates locked rows from the brighter category panel.
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF090B10);
         int cx = x + w / 2;
         int cy = y + h / 2;
         int shadow = 0xFF080A0E;
@@ -860,27 +863,34 @@ public final class QuestTreeScreen extends Screen {
 
         switch (category) {
             case "born_of_chaos" -> {
-                // Crimson skull with horn tips, deep eye sockets, cheek plates and individual teeth.
-                g.fill(x+2*scale,y+3*scale,x+5*scale,y+8*scale,outline);
-                g.fill(x+15*scale,y+3*scale,x+18*scale,y+8*scale,outline);
-                g.fill(x+3*scale,y+4*scale,x+5*scale,y+7*scale,shade);
-                g.fill(x+15*scale,y+4*scale,x+17*scale,y+7*scale,shade);
-                g.fill(x+5*scale,y+3*scale,x+15*scale,y+13*scale,outline);
-                g.fill(x+6*scale,y+3*scale,x+14*scale,y+11*scale,mid);
-                g.fill(x+7*scale,y+2*scale,x+13*scale,y+5*scale,accent);
-                g.fill(x+6*scale,y+5*scale,x+8*scale,y+9*scale,shade);
-                g.fill(x+12*scale,y+5*scale,x+14*scale,y+9*scale,shade);
-                g.fill(x+7*scale,y+5*scale,x+8*scale,y+7*scale,outline);
-                g.fill(x+12*scale,y+5*scale,x+13*scale,y+7*scale,outline);
-                g.fill(x+8*scale,y+8*scale,x+12*scale,y+11*scale,light);
-                g.fill(x+5*scale,y+10*scale,x+7*scale,y+13*scale,mid);
-                g.fill(x+13*scale,y+10*scale,x+15*scale,y+13*scale,shade);
-                g.fill(x+7*scale,y+11*scale,x+13*scale,y+16*scale,outline);
-                g.fill(x+8*scale,y+12*scale,x+12*scale,y+15*scale,mid);
-                g.fill(x+8*scale,y+12*scale,x+9*scale,y+14*scale,light);
-                g.fill(x+10*scale,y+12*scale,x+11*scale,y+14*scale,light);
-                g.fill(x+12*scale,y+12*scale,x+13*scale,y+14*scale,light);
-                g.fill(x+9*scale,y+16*scale,x+11*scale,y+17*scale,shade);
+                // Hornless crimson skull: rounded cranium, deep empty sockets, nasal cavity and teeth.
+                g.fill(x+5*scale,y+2*scale,x+15*scale,y+4*scale,outline);
+                g.fill(x+3*scale,y+5*scale,x+17*scale,y+11*scale,outline);
+                g.fill(x+4*scale,y+4*scale,x+16*scale,y+12*scale,mid);
+                g.fill(x+6*scale,y+3*scale,x+14*scale,y+5*scale,accent);
+                g.fill(x+5*scale,y+5*scale,x+7*scale,y+10*scale,light);
+                g.fill(x+13*scale,y+5*scale,x+15*scale,y+10*scale,shade);
+                g.fill(x+6*scale,y+6*scale,x+10*scale,y+10*scale,outline);
+                g.fill(x+11*scale,y+6*scale,x+15*scale,y+10*scale,outline);
+                g.fill(x+7*scale,y+6*scale,x+9*scale,y+9*scale,0xFF08090D);
+                g.fill(x+12*scale,y+6*scale,x+14*scale,y+9*scale,0xFF08090D);
+                g.fill(x+7*scale,y+5*scale,x+9*scale,y+6*scale,0xFF7E171D);
+                g.fill(x+12*scale,y+5*scale,x+14*scale,y+6*scale,0xFF7E171D);
+                g.fill(x+9*scale,y+10*scale,x+12*scale,y+13*scale,outline);
+                g.fill(x+10*scale,y+10*scale,x+11*scale,y+12*scale,0xFF08090D);
+                g.fill(x+5*scale,y+10*scale,x+7*scale,y+13*scale,shade);
+                g.fill(x+13*scale,y+10*scale,x+15*scale,y+13*scale,mid);
+                g.fill(x+7*scale,y+12*scale,x+13*scale,y+18*scale,outline);
+                g.fill(x+8*scale,y+12*scale,x+12*scale,y+16*scale,mid);
+                g.fill(x+8*scale,y+13*scale,x+9*scale,y+15*scale,light);
+                g.fill(x+10*scale,y+13*scale,x+11*scale,y+15*scale,0xFFE45A50);
+                g.fill(x+12*scale,y+13*scale,x+13*scale,y+15*scale,shade);
+                g.fill(x+8*scale,y+16*scale,x+12*scale,y+17*scale,0xFF08090D);
+                g.fill(x+8*scale,y+16*scale,x+9*scale,y+18*scale,light);
+                g.fill(x+10*scale,y+16*scale,x+11*scale,y+18*scale,light);
+                g.fill(x+12*scale,y+16*scale,x+13*scale,y+18*scale,light);
+                g.fill(x+6*scale,y+8*scale,x+7*scale,y+10*scale,0xFFB63A35);
+                g.fill(x+14*scale,y+8*scale,x+15*scale,y+10*scale,0xFF6D171E);
             }
             case "ice_abyss" -> {
                 // Layered frozen shard with branching ice spikes and bright facets.

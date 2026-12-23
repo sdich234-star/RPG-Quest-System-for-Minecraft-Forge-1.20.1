@@ -1,0 +1,18 @@
+{
+  "title": "Доспехи ледяного ужаса",
+  "description": "Создай полный комплект Ужасающей брони из Aquamirae.",
+  "category": "ice_abyss",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:craft_armor_set",
+      "target": "aquamirae:terrible_armor",
+      "count": 1
+    }
+  ]
+}

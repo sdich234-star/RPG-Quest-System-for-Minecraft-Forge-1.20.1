@@ -1,0 +1,18 @@
+{
+  "title": "Шёпот затонувших душ",
+  "description": "Получи Эхо кладбища кораблей — память о затонувших судах.",
+  "category": "ice_abyss",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "aquamirae:ship_graveyard_echo",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Хозяева ледяных глубин",
+  "description": "Одолей двух опасных удильщиков Aquamirae.",
+  "category": "ice_abyss",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "aquamirae:anglerfish",
+      "count": 2
+    }
+  ]
+}

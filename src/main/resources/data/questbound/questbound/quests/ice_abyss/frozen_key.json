@@ -1,0 +1,18 @@
+{
+  "title": "Ключ от ледяной тайны",
+  "description": "Получи Замёрзший ключ, добываемый у капитана Корнелии.",
+  "category": "ice_abyss",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "aquamirae:frozen_key",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Лабиринт вечной стужи",
+  "description": "Отыщи и посети ледяной лабиринт Aquamirae.",
+  "category": "ice_abyss",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 40
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "questbound:visit_biome",
+      "target": "aquamirae:ice_maze",
+      "count": 1
+    }
+  ]
+}

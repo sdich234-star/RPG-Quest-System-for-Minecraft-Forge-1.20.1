@@ -173,6 +173,10 @@ public final class QuestEngine {
             for (String part : parts) if (path.equals("netherite_" + part)) piece = part;
             setKey = "dungeons_and_combat:netherite";
             eventTarget = "dungeons_and_combat:netherite_armor_set";
+        } else if (namespace.equals("aquamirae") && path.startsWith("terrible_armor_")) {
+            for (String part : parts) if (path.equals("terrible_armor_" + part)) piece = part;
+            setKey = "aquamirae:terrible_armor";
+            eventTarget = setKey;
         }
 
         if (piece == null || setKey == null || eventTarget == null) return;
@@ -201,6 +205,13 @@ public final class QuestEngine {
 
     public static void onBiomeVisited(ServerPlayer player) {
         advance(player, "questbound:visit_biome", new ResourceLocation("minecraft", "biome"), 1);
+    }
+
+    /** Advances a biome-tag objective, such as Aquamirae's Ice Maze tag. */
+    public static void onBiomeVisited(ServerPlayer player, ResourceLocation biomeTagId) {
+        if (biomeTagId != null) {
+            advance(player, "questbound:visit_biome", biomeTagId, 1);
+        }
     }
 
     public static void onWaystoneActivated(ServerPlayer player) {

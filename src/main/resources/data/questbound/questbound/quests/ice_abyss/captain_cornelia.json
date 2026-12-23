@@ -1,0 +1,18 @@
+{
+  "title": "Последний рейс Корнелии",
+  "description": "Одолей призрака капитана Корнелии.",
+  "category": "ice_abyss",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "aquamirae:captain_cornelia",
+      "count": 1
+    }
+  ]
+}
