@@ -23,6 +23,14 @@ public final class QuestEngine {
     }
 
     public static void refreshAvailableQuests(ServerPlayer player) {
+        // If a category became locked in this update, suspend its active quests
+        // without deleting progress. They become available again after unlock.
+        for (ResourceLocation activeId : QuestPlayerData.getActiveQuestIds(player)) {
+            QuestDefinition activeQuest = QuestRegistry.get(activeId).orElse(null);
+            if (activeQuest != null && isLockedCategory(player, activeQuest.category())) {
+                QuestPlayerData.removeActive(player, activeId);
+            }
+        }
         boolean changed;
         do {
             changed = false;
