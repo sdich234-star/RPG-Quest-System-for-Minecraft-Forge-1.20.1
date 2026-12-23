@@ -47,7 +47,7 @@ public final class OriginsRaceData {
             Method getOptional = net.minecraft.core.Registry.class.getMethod("getOptional", ResourceLocation.class);
             Method originName = originClass.getMethod("getName");
             Method originImpact = originClass.getMethod("getImpact");
-            Method originOrder = originClass.getMethod("getOrder");
+            Method originOrderMethod = originClass.getMethod("getOrder");
             Method originIcon = originClass.getMethod("getIcon");
             Method getRegistryName = originClass.getMethod("getRegistryName");
 
@@ -68,7 +68,7 @@ public final class OriginsRaceData {
                         String name = nameObject instanceof net.minecraft.network.chat.Component component
                                 ? component.getString() : String.valueOf(nameObject);
                         String impact = String.valueOf(originImpact.invoke(origin));
-                        int originOrder = ((Number) originOrder.invoke(origin)).intValue();
+                        int orderValue = ((Number) originOrderMethod.invoke(origin)).intValue();
                         String iconId = "";
                         try {
                             Object stackObject = originIcon.invoke(origin);
@@ -80,7 +80,7 @@ public final class OriginsRaceData {
                             // Icons are optional; names remain visible.
                         }
                         entries.putIfAbsent(id.toString(),
-                                new MutableEntry(id.toString(), name, iconId, impact, originOrder, layerLabel));
+                                new MutableEntry(id.toString(), name, iconId, impact, orderValue, layerLabel));
                     }
                 }
             }
@@ -103,7 +103,7 @@ public final class OriginsRaceData {
                         String name = nameObject instanceof net.minecraft.network.chat.Component component
                                 ? component.getString() : String.valueOf(nameObject);
                         String impact = String.valueOf(originImpact.invoke(origin));
-                        int order = ((Number) originOrder.invoke(origin)).intValue();
+                        int order = ((Number) originOrderMethod.invoke(origin)).intValue();
                         entry = new MutableEntry(id.toString(), name, "", impact, order, "");
                         entries.put(id.toString(), entry);
                     }
