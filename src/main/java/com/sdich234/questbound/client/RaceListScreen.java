@@ -193,6 +193,7 @@ public final class RaceListScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (snapshot == null || !snapshot.originsAvailable()) return super.mouseScrolled(mouseX, mouseY, delta);
         int leftX = 24, top = 48, leftW = Math.min(250, width / 3), panelH = height - 86;
         if (mouseX >= leftX && mouseX <= leftX + leftW && mouseY >= top && mouseY <= top + panelH) {
             int visible = Math.max(1, (panelH - 40) / 25);
