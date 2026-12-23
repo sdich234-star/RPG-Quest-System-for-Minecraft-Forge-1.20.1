@@ -133,14 +133,6 @@ public final class QuestTreeScreen extends Screen {
         graphics.drawString(font, Component.literal("Ксуры: " + balance),
                 currencyX + 25, currencyY + 9, currencyHovered ? 0xFFFFFFFF : 0xFFF0D9FF, false);
 
-        int racesX = Math.max(16, currencyX - 128);
-        boolean racesHovered = mouseX >= racesX && mouseX <= racesX + 120
-                && mouseY >= currencyY && mouseY <= currencyY + 25;
-        drawCurrencyFrame(graphics, racesX, currencyY, 120, 25);
-        if (racesHovered) drawCurrencyHover(graphics, racesX, currencyY, 120);
-        graphics.drawCenteredString(font, "Список рас", racesX + 60, currencyY + 9,
-                racesHovered ? 0xFFFFFFFF : 0xFFE7DDF0);
-
         int sideX = 16;
         int sideY = 48;
         int sideW = 142;
@@ -154,11 +146,13 @@ public final class QuestTreeScreen extends Screen {
             boolean selected = category.equals(selectedCategory);
             boolean locked = isLockedCategory(category);
             if (selected) drawDungeonPanel(graphics, sideX + 5, y - 4, sideW - 10, 23, category, true);
-            if (locked) drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
             drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
+            int lockedText = darken(categoryAccent(category), 105);
             drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
-                    sideX + 30, y + 2, locked ? 0xFF777780 : selected ? categoryAccent(category) : TEXT,
-                    selected ? 0xFF241A29 : 0xFF17191D, locked ? 0xFF555861 : categoryAccent(category));
+                    sideX + 30, y + 2, locked ? lockedText : selected ? categoryAccent(category) : TEXT,
+                    selected ? 0xFF241A29 : 0xFF17191D,
+                    locked ? darken(categoryAccent(category), 125) : categoryAccent(category));
+            if (locked) drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
         }
 
         int centerX = 166;
@@ -362,22 +356,46 @@ public final class QuestTreeScreen extends Screen {
         g.fill(x + w, y, x + w + 2, y + 25, 0xFFCFA2F2);
     }
 
+    /**
+     * Draws a detailed iron chain and padlock over a locked category title.
+     * The title itself is darkened by the caller; this overlay stays crisp and legible.
+     */
     private void drawLockedCategoryOverlay(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0x66000000);
-        int cx = x + w - 13, cy = y + 8;
-        int shadow = 0xFF090B10, metal = 0xFF687383, edge = 0xFFADB8C5;
-        for (int i = 0; i < 3; i++) {
-            int px = x + w - 43 + i * 7;
-            g.fill(px, y + 8 + (i % 2), px + 6, y + 10 + (i % 2), shadow);
-            g.fill(px + 1, y + 8 + (i % 2), px + 5, y + 9 + (i % 2), metal);
+        int chainShadow = 0xFF080A0E;
+        int chainDark = 0xFF252D38;
+        int chainMetal = 0xFF586575;
+        int chainEdge = 0xFF9BA8B8;
+        int chainGlint = 0xFFD1D9E3;
+
+        // Three interlocked pixel-art chain links running across the category name.
+        int[] linkX = {x + 61, x + 70, x + 79};
+        int[] linkY = {y + 8, y + 6, y + 8};
+        for (int i = 0; i < linkX.length; i++) {
+            int lx = linkX[i], ly = linkY[i];
+            g.fill(lx, ly, lx + 7, ly + 7, chainShadow);
+            g.fill(lx + 1, ly - 1, lx + 6, ly + 6, chainMetal);
+            g.fill(lx + 2, ly, lx + 5, ly + 5, chainDark);
+            g.fill(lx + 2, ly, lx + 4, ly + 1, chainGlint);
+            g.fill(lx + 1, ly + 1, lx + 2, ly + 4, chainEdge);
+            g.fill(lx + 4, ly + 4, lx + 6, ly + 6, chainShadow);
         }
-        g.fill(cx - 4, cy - 6, cx + 4, cy + 2, shadow);
-        g.fill(cx - 3, cy - 5, cx - 1, cy + 1, edge);
-        g.fill(cx + 1, cy - 5, cx + 3, cy + 1, metal);
-        g.fill(cx - 5, cy, cx + 5, cy + 8, shadow);
-        g.fill(cx - 4, cy + 1, cx + 4, cy + 7, metal);
-        g.fill(cx - 3, cy + 1, cx - 2, cy + 5, edge);
-        g.fill(cx, cy + 3, cx + 2, cy + 6, shadow);
+
+        // Lock shackle and bevelled iron body.
+        int cx = x + w - 15;
+        g.fill(cx - 5, y + 2, cx + 5, y + 14, chainShadow);
+        g.fill(cx - 4, y + 3, cx - 2, y + 10, chainEdge);
+        g.fill(cx - 1, y + 2, cx + 2, y + 10, chainMetal);
+        g.fill(cx + 3, y + 4, cx + 4, y + 10, chainDark);
+        g.fill(cx - 2, y + 4, cx + 2, y + 8, chainDark);
+        g.fill(cx - 7, y + 9, cx + 7, y + 21, chainShadow);
+        g.fill(cx - 6, y + 10, cx + 5, y + 19, chainMetal);
+        g.fill(cx - 5, y + 10, cx + 3, y + 12, chainGlint);
+        g.fill(cx - 5, y + 12, cx + 4, y + 18, 0xFF3B4654);
+        g.fill(cx + 4, y + 12, cx + 6, y + 19, chainDark);
+        g.fill(cx - 5, y + 13, cx - 4, y + 17, chainEdge);
+        g.fill(cx - 1, y + 13, cx + 2, y + 16, 0xFF11151B);
+        g.fill(cx, y + 15, cx + 1, y + 18, 0xFF11151B);
+        g.fill(cx - 4, y + 18, cx + 4, y + 19, chainShadow);
     }
 
     private void drawScreenTransition(GuiGraphics graphics) {
@@ -818,8 +836,108 @@ public final class QuestTreeScreen extends Screen {
         };
     }
 
+    /** Detailed Minecraft-style pixel emblems for the four newly added categories. */
+    private void drawDetailedSpecialEmblem(GuiGraphics g, String category, int x, int y, int scale) {
+        int outline = 0xFF11151B;
+        int panel = 0xFF292B30;
+        int accent = categoryAccent(category);
+        int shade = darken(accent, 75);
+        int mid = darken(accent, 30);
+        int light = lighten(accent, 55);
+        g.fill(x, y + scale, x + 20 * scale, y + 19 * scale, outline);
+        g.fill(x + scale, y, x + 19 * scale, y + 20 * scale, outline);
+        g.fill(x + 2 * scale, y + 2 * scale, x + 18 * scale, y + 18 * scale, panel);
+
+        switch (category) {
+            case "born_of_chaos" -> {
+                // Crimson skull with horn tips, deep eye sockets, cheek plates and individual teeth.
+                g.fill(x+2*scale,y+3*scale,x+5*scale,y+8*scale,outline);
+                g.fill(x+15*scale,y+3*scale,x+18*scale,y+8*scale,outline);
+                g.fill(x+3*scale,y+4*scale,x+5*scale,y+7*scale,shade);
+                g.fill(x+15*scale,y+4*scale,x+17*scale,y+7*scale,shade);
+                g.fill(x+5*scale,y+3*scale,x+15*scale,y+13*scale,outline);
+                g.fill(x+6*scale,y+3*scale,x+14*scale,y+11*scale,mid);
+                g.fill(x+7*scale,y+2*scale,x+13*scale,y+5*scale,accent);
+                g.fill(x+6*scale,y+5*scale,x+8*scale,y+9*scale,shade);
+                g.fill(x+12*scale,y+5*scale,x+14*scale,y+9*scale,shade);
+                g.fill(x+7*scale,y+5*scale,x+8*scale,y+7*scale,outline);
+                g.fill(x+12*scale,y+5*scale,x+13*scale,y+7*scale,outline);
+                g.fill(x+8*scale,y+8*scale,x+12*scale,y+11*scale,light);
+                g.fill(x+5*scale,y+10*scale,x+7*scale,y+13*scale,mid);
+                g.fill(x+13*scale,y+10*scale,x+15*scale,y+13*scale,shade);
+                g.fill(x+7*scale,y+11*scale,x+13*scale,y+16*scale,outline);
+                g.fill(x+8*scale,y+12*scale,x+12*scale,y+15*scale,mid);
+                g.fill(x+8*scale,y+12*scale,x+9*scale,y+14*scale,light);
+                g.fill(x+10*scale,y+12*scale,x+11*scale,y+14*scale,light);
+                g.fill(x+12*scale,y+12*scale,x+13*scale,y+14*scale,light);
+                g.fill(x+9*scale,y+16*scale,x+11*scale,y+17*scale,shade);
+            }
+            case "ice_abyss" -> {
+                // Layered frozen shard with branching ice spikes and bright facets.
+                g.fill(x+8*scale,y+1*scale,x+12*scale,y+5*scale,outline);
+                g.fill(x+7*scale,y+3*scale,x+13*scale,y+15*scale,outline);
+                g.fill(x+4*scale,y+7*scale,x+8*scale,y+13*scale,outline);
+                g.fill(x+12*scale,y+6*scale,x+16*scale,y+13*scale,outline);
+                g.fill(x+9*scale,y+2*scale,x+11*scale,y+15*scale,accent);
+                g.fill(x+8*scale,y+5*scale,x+12*scale,y+15*scale,mid);
+                g.fill(x+5*scale,y+8*scale,x+8*scale,y+12*scale,shade);
+                g.fill(x+12*scale,y+8*scale,x+15*scale,y+12*scale,shade);
+                g.fill(x+9*scale,y+4*scale,x+10*scale,y+12*scale,light);
+                g.fill(x+10*scale,y+3*scale,x+12*scale,y+5*scale,light);
+                g.fill(x+6*scale,y+8*scale,x+7*scale,y+10*scale,light);
+                g.fill(x+13*scale,y+8*scale,x+14*scale,y+10*scale,mid);
+                g.fill(x+7*scale,y+13*scale,x+13*scale,y+16*scale,outline);
+                g.fill(x+8*scale,y+14*scale,x+12*scale,y+15*scale,light);
+                g.fill(x+3*scale,y+5*scale,x+5*scale,y+7*scale,light);
+                g.fill(x+15*scale,y+4*scale,x+17*scale,y+6*scale,light);
+            }
+            case "fantastic_beasts" -> {
+                // Pale fantasy beast mask with swept ears, brow ridges and a luminous central crest.
+                g.fill(x+2*scale,y+3*scale,x+6*scale,y+8*scale,outline);
+                g.fill(x+14*scale,y+3*scale,x+18*scale,y+8*scale,outline);
+                g.fill(x+3*scale,y+4*scale,x+5*scale,y+7*scale,light);
+                g.fill(x+15*scale,y+4*scale,x+17*scale,y+7*scale,shade);
+                g.fill(x+5*scale,y+5*scale,x+15*scale,y+14*scale,outline);
+                g.fill(x+6*scale,y+6*scale,x+14*scale,y+13*scale,mid);
+                g.fill(x+7*scale,y+3*scale,x+13*scale,y+7*scale,light);
+                g.fill(x+8*scale,y+2*scale,x+12*scale,y+5*scale,0xFFFFFFFF);
+                g.fill(x+7*scale,y+7*scale,x+9*scale,y+9*scale,outline);
+                g.fill(x+11*scale,y+7*scale,x+13*scale,y+9*scale,outline);
+                g.fill(x+8*scale,y+7*scale,x+9*scale,y+8*scale,0xFFEAF2F6);
+                g.fill(x+11*scale,y+7*scale,x+12*scale,y+8*scale,0xFFEAF2F6);
+                g.fill(x+9*scale,y+9*scale,x+11*scale,y+12*scale,shade);
+                g.fill(x+7*scale,y+12*scale,x+13*scale,y+15*scale,outline);
+                g.fill(x+8*scale,y+12*scale,x+12*scale,y+14*scale,light);
+                g.fill(x+9*scale,y+14*scale,x+11*scale,y+16*scale,mid);
+                g.fill(x+4*scale,y+9*scale,x+6*scale,y+12*scale,light);
+                g.fill(x+14*scale,y+9*scale,x+16*scale,y+12*scale,shade);
+            }
+            case "legacy" -> {
+                // Ancient titan helm and crown, with orange-gold plates and dark eye slit.
+                g.fill(x+3*scale,y+5*scale,x+6*scale,y+11*scale,outline);
+                g.fill(x+14*scale,y+5*scale,x+17*scale,y+11*scale,outline);
+                g.fill(x+4*scale,y+6*scale,x+16*scale,y+15*scale,outline);
+                g.fill(x+5*scale,y+7*scale,x+15*scale,y+14*scale,mid);
+                g.fill(x+4*scale,y+3*scale,x+6*scale,y+8*scale,light);
+                g.fill(x+9*scale,y+1*scale,x+11*scale,y+7*scale,0xFFFFE08A);
+                g.fill(x+14*scale,y+3*scale,x+16*scale,y+8*scale,light);
+                g.fill(x+6*scale,y+5*scale,x+14*scale,y+8*scale,accent);
+                g.fill(x+7*scale,y+8*scale,x+13*scale,y+10*scale,outline);
+                g.fill(x+8*scale,y+8*scale,x+12*scale,y+9*scale,0xFFFFD16A);
+                g.fill(x+6*scale,y+10*scale,x+14*scale,y+13*scale,shade);
+                g.fill(x+7*scale,y+11*scale,x+9*scale,y+13*scale,light);
+                g.fill(x+11*scale,y+11*scale,x+13*scale,y+13*scale,light);
+                g.fill(x+8*scale,y+15*scale,x+12*scale,y+17*scale,outline);
+            }
+        }
+    }
+
     /** Detailed 16x16 pixel emblems with layered shading and dark pixel outlines. */
     private void drawCategoryEmblem(GuiGraphics g, String category, int x, int y, int scale) {
+        if (Set.of("ice_abyss", "born_of_chaos", "fantastic_beasts", "legacy").contains(category)) {
+            drawDetailedSpecialEmblem(g, category, x - 2 * scale, y - 2 * scale, scale);
+            return;
+        }
         int a = categoryAccent(category);
         int shadow = 0xFF17191D;
         int shade = darken(a, 65);
@@ -1041,12 +1159,6 @@ public final class QuestTreeScreen extends Screen {
 
         int currencyX = width - 164;
         int currencyY = 14;
-        int racesX = Math.max(16, currencyX - 128);
-        if (mouseX >= racesX && mouseX <= racesX + 120
-                && mouseY >= currencyY && mouseY <= currencyY + 25) {
-            Minecraft.getInstance().setScreen(new RaceListScreen());
-            return true;
-        }
         if (mouseX >= currencyX && mouseX <= currencyX + 148
                 && mouseY >= currencyY && mouseY <= currencyY + 25) {
             Minecraft.getInstance().setScreen(new ShopScreen());

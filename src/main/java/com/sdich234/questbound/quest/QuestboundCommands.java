@@ -80,7 +80,30 @@ public final class QuestboundCommands {
                                             context.getSource().sendSuccess(() -> Component.literal(
                                                     "Прогресс квестов сброшен у игроков: " + targets.size()), true);
                                             return targets.size();
+                                        }))
+                                .then(Commands.literal("full")
+                                        .requires(source -> source.hasPermission(2))
+                                        .executes(context -> {
+                                            Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, "targets");
+                                            int completedCount = QuestRegistry.all().size();
+                                            for (ServerPlayer target : targets) {
+                                                for (QuestDefinition quest : QuestRegistry.all()) {
+                                                    for (int i = 0; i < quest.objectives().size(); i++) {
+                                                        QuestPlayerData.setObjectiveProgress(target, quest.id(), i,
+                                                                quest.objectives().get(i).count());
+                                                    }
+                                                    // Mark directly: this administrative command must not award Ksury.
+                                                    QuestPlayerData.markCompleted(target, quest.id());
+                                                }
+                                                QuestEngine.refreshAvailableQuests(target);
+                                                QuestNetwork.sync(target);
+                                            }
+                                            context.getSource().sendSuccess(() -> Component.literal(
+                                                    "Все квесты (" + completedCount + ") отмечены выполненными у игроков: "
+                                                            + targets.size() + ". Баланс Ксуров не изменён."), true);
+                                            return targets.size();
                                         }))));
+
 
         event.getDispatcher().register(root);
     }

@@ -5,7 +5,6 @@ import com.sdich234.questbound.network.QuestNetwork;
 import com.sdich234.questbound.quest.QuestReloadListener;
 import com.sdich234.questbound.quest.QuestEvents;
 import com.sdich234.questbound.shop.ShopNetwork;
-import com.sdich234.questbound.origins.RaceNetwork;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -36,7 +35,6 @@ public final class Questbound {
         event.enqueueWork(() -> {
             QuestNetwork.register();
             ShopNetwork.register();
-            RaceNetwork.register();
             registerOptionalSpellCastListener();
         });
         LOGGER.info("Questbound common setup complete.");
