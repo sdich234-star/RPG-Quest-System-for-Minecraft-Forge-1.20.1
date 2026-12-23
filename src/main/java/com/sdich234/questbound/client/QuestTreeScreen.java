@@ -155,7 +155,7 @@ public final class QuestTreeScreen extends Screen {
                 String categoryLabel = Component.translatable(CATEGORY_KEYS.get(category)).getString();
                 categoryLabel = trim(categoryLabel, Math.max(1, (int) ((sideW - 48) / 1.08F)));
                 drawCategoryOutlinedText(graphics, Component.literal(categoryLabel),
-                        sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
+                        sideX + 30, y + 2, TEXT,
                         selected ? 0xFF241A29 : 0xFF17191D, categoryAccent(category));
             }
         }
@@ -171,7 +171,7 @@ public final class QuestTreeScreen extends Screen {
         String selectedCategoryLabel = Component.translatable(CATEGORY_KEYS.get(selectedCategory)).getString();
         selectedCategoryLabel = trim(selectedCategoryLabel, Math.max(1, (int) ((centerW - 44) / 1.08F)));
         drawCategoryOutlinedText(graphics, Component.literal(selectedCategoryLabel),
-                centerX + 30, centerY + 10, categoryAccent(selectedCategory), 0xFF211B25,
+                centerX + 30, centerY + 10, TEXT, 0xFF211B25,
                 categoryAccent(selectedCategory));
 
         if (snapshot == null) {
