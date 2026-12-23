@@ -1,0 +1,18 @@
+{
+  "title": "Коварство болотной ведьмы",
+  "description": "Ведьмы используют зелья, чтобы изматывать и ослаблять противников. Найди трёх ведьм и останови их колдовство.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:witch",
+      "count": 3
+    }
+  ]
+}

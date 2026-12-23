@@ -1,0 +1,18 @@
+{
+  "title": "Взгляд из пустоты",
+  "description": "Эндермены наблюдают из темноты и не прощают случайного взгляда. Одолей пятерых странников Края.",
+  "category": "monster_hunt",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:enderman",
+      "count": 5
+    }
+  ]
+}

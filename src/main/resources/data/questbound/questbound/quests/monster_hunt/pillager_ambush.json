@@ -1,0 +1,18 @@
+{
+  "title": "Засада окончена",
+  "description": "Разбойники снова собирают отряды для нападения на мирные поселения. Найди и уничтожь пятерых налётчиков.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:pillager",
+      "count": 5
+    }
+  ]
+}

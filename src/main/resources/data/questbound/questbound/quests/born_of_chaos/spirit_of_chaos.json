@@ -1,0 +1,18 @@
+{
+  "title": "Эхо первозданного хаоса",
+  "description": "Дух хаоса стремится овладеть каждым существом, которое встретит. Найди его прежде, чем он усилит других чудовищ.",
+  "category": "born_of_chaos",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:spiritof_chaos",
+      "count": 1
+    }
+  ]
+}

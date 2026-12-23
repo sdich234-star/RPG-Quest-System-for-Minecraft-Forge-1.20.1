@@ -23,6 +23,7 @@ public final class QuestPlayerData {
     private static final String COMPLETED_KEY = "completed";
     private static final String PROGRESS_KEY = "progress";
     private static final String KSURY_KEY = "ksury";
+    private static final String LOCKED_CONTENT_UNLOCKED_KEY = "locked_content_unlocked";
 
     private QuestPlayerData() {
     }
@@ -157,6 +158,15 @@ public final class QuestPlayerData {
         data.remove(COMPLETED_KEY);
         data.remove(PROGRESS_KEY);
         data.putDouble("travel_fraction", 0.0D);
+    }
+
+    /** True when cheats were used to unlock all categories and quests for this player. */
+    public static boolean isLockedContentUnlocked(ServerPlayer player) {
+        return root(player).getBoolean(LOCKED_CONTENT_UNLOCKED_KEY);
+    }
+
+    public static void setLockedContentUnlocked(ServerPlayer player, boolean unlocked) {
+        root(player).putBoolean(LOCKED_CONTENT_UNLOCKED_KEY, unlocked);
     }
 
     public static int getKsury(ServerPlayer player) {

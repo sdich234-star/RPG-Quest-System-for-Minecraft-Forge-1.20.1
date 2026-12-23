@@ -1,0 +1,18 @@
+{
+  "title": "Пробуждение древнего ужаса",
+  "description": "В глубинах древнего города пробудилось существо, которому не нужны глаза, чтобы найти добычу. Одолей Хранителя.",
+  "category": "monster_hunt",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:warden",
+      "count": 1
+    }
+  ]
+}

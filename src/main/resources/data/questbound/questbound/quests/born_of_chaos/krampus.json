@@ -1,0 +1,18 @@
+{
+  "title": "Рождественский кошмар",
+  "description": "Когда зимняя тьма сгущается, приходит тот, кто карает за проступки. Найди Крампуса и положи конец его охоте.",
+  "category": "born_of_chaos",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:krampus",
+      "count": 1
+    }
+  ]
+}

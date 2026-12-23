@@ -1,0 +1,18 @@
+{
+  "title": "Костяной дозор",
+  "description": "Скелеты бродят по ночам и угрожают любому путнику. Уничтожь пятерых и очисти окрестности.",
+  "category": "monster_hunt",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 40
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:skeleton",
+      "count": 5
+    }
+  ]
+}

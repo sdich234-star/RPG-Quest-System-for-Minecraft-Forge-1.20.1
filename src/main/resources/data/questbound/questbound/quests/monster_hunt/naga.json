@@ -1,7 +1,7 @@
 {
   "title": "Токсичный",
   "description": "Не всякая опасность скрывается в темноте. Некоторые твари оставляют после себя лишь яд и смерть. Найди Нагу и положи конец её существованию.",
-  "category": "monster_hunt",
+  "category": "fantastic_beasts",
   "rarity": "epic",
   "hidden": false,
   "reward": {

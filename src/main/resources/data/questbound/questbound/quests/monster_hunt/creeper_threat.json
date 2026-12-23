@@ -1,0 +1,18 @@
+{
+  "title": "Гремучая угроза",
+  "description": "Криперы подбираются бесшумно, но их взрывы слышны издалека. Уничтожь пятерых прежде, чем они доберутся до поселений.",
+  "category": "monster_hunt",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:creeper",
+      "count": 5
+    }
+  ]
+}

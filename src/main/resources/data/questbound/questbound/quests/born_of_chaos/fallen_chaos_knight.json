@@ -1,0 +1,18 @@
+{
+  "title": "Рыцарь павшей тьмы",
+  "description": "Падший рыцарь хаоса всё ещё хранит силу павшего ордена. Сразись с ним и положи конец его проклятию.",
+  "category": "born_of_chaos",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:fallen_chaos_knight",
+      "count": 1
+    }
+  ]
+}

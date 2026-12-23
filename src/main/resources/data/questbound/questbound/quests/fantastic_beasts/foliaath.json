@@ -1,0 +1,18 @@
+{
+  "title": "Корни хищника",
+  "description": "В глубине джунглей притаился хищник, который кажется частью самой земли. Найди Foliaath и одолей его прежде, чем он сомкнёт свои листья.",
+  "category": "fantastic_beasts",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 40
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:foliaath",
+      "count": 1
+    }
+  ]
+}

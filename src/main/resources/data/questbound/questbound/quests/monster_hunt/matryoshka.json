@@ -1,7 +1,7 @@
 {
   "title": "Матрёшка",
   "description": "Убей разлагающегося зомби из Born in Chaos.",
-  "category": "monster_hunt",
+  "category": "born_of_chaos",
   "rarity": "common",
   "hidden": false,
   "reward": {

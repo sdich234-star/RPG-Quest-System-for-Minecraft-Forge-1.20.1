@@ -1,7 +1,7 @@
 {
   "title": "Стальной кошмар",
   "description": "Отыщи древнюю палату Железокованного и одолей закованного в броню рыцаря.",
-  "category": "monster_hunt",
+  "category": "fantastic_beasts",
   "rarity": "legendary",
   "hidden": false,
   "reward": {

@@ -1,0 +1,18 @@
+{
+  "title": "Морозная расправа",
+  "description": "Зимогоры несут холод и замедляют каждого, кто попадает под их стрелы. Одолей пятерых ледяных скелетов.",
+  "category": "monster_hunt",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:stray",
+      "count": 5
+    }
+  ]
+}

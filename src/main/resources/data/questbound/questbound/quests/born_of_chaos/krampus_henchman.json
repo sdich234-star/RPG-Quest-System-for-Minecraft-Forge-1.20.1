@@ -1,0 +1,18 @@
+{
+  "title": "Предвестник",
+  "description": "Прихвостень Крампуса появляется перед приходом своего хозяина. Найди его и останови прежде, чем начнётся настоящая охота.",
+  "category": "born_of_chaos",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:krampus_henchman",
+      "count": 1
+    }
+  ]
+}

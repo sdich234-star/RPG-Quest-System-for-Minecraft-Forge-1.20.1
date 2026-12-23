@@ -1,0 +1,18 @@
+{
+  "title": "Маски саванны",
+  "description": "Воители саванны скрывают лица за древними масками. Одолей двух Umvuthana и докажи, что их боевой дух не сломит тебя.",
+  "category": "fantastic_beasts",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:umvuthana",
+      "count": 2
+    }
+  ]
+}

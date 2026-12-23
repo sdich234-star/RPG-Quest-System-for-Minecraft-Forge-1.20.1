@@ -66,10 +66,19 @@ public final class QuestReloadListener extends SimpleJsonResourceReloadListener 
         boolean hidden = json.has("hidden") && json.get("hidden").getAsBoolean();
 
         JsonObject reward = json.has("reward") ? json.getAsJsonObject("reward") : new JsonObject();
-        int ksuryReward = reward.has("ksury") ? reward.get("ksury").getAsInt() : 0;
-        if (ksuryReward < 0) {
+        int configuredReward = reward.has("ksury") ? reward.get("ksury").getAsInt() : 0;
+        if (configuredReward < 0) {
             throw new JsonParseException("Reward cannot be negative.");
         }
+        // Fixed Grandfantasy reward scale for all standard quest rarities.
+        // Mythical and Sacred rewards remain individually configured.
+        int ksuryReward = switch (rarity) {
+            case "common" -> 40;
+            case "rare" -> 80;
+            case "epic" -> 140;
+            case "legendary" -> 210;
+            default -> configuredReward;
+        };
 
         List<ResourceLocation> prerequisites = new ArrayList<>();
         if (json.has("prerequisites")) {

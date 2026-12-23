@@ -1,0 +1,18 @@
+{
+  "title": "Повелитель костяного зова",
+  "description": "Верховный призыватель костей поднимает павших и подчиняет себе нежить. Прерви его ритуал и одолей некроманта.",
+  "category": "born_of_chaos",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:supreme_bonescaller",
+      "count": 1
+    }
+  ]
+}

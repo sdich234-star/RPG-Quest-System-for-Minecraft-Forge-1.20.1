@@ -28,6 +28,7 @@ import java.util.Collection;
  * /grandfantasy ksur add <targets> <amount>
  * /grandfantasy quest <targets> clear
  * /grandfantasy quest <targets> full
+ * /grandfantasy locked unlock (cheats/operator only)
  */
 @Mod.EventBusSubscriber(modid = "questbound", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class QuestboundCommands {
@@ -41,6 +42,18 @@ public final class QuestboundCommands {
                         .executes(context -> showBalance(context.getSource())))
                 .then(Commands.literal("progress")
                         .executes(context -> showProgress(context.getSource())))
+                .then(Commands.literal("locked")
+                        .then(Commands.literal("unlock")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(context -> {
+                                    ServerPlayer player = context.getSource().getPlayerOrException();
+                                    QuestPlayerData.setLockedContentUnlocked(player, true);
+                                    QuestEngine.refreshAvailableQuests(player);
+                                    QuestNetwork.sync(player);
+                                    context.getSource().sendSuccess(() -> Component.literal(
+                                            "Все категории и заблокированные квесты открыты. Прогресс сохранён."), false);
+                                    return Command.SINGLE_SUCCESS;
+                                })))
                 .then(Commands.literal("ksur")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("clear")

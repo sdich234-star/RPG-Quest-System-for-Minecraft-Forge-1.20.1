@@ -41,7 +41,8 @@ public final class QuestEngine {
                     continue;
                 }
 
-                boolean prerequisitesMet = quest.prerequisites().isEmpty();
+                boolean prerequisitesMet = QuestPlayerData.isLockedContentUnlocked(player)
+                        || quest.prerequisites().isEmpty();
                 if (!prerequisitesMet) {
                     prerequisitesMet = true;
                     for (ResourceLocation prerequisite : quest.prerequisites()) {
@@ -66,6 +67,8 @@ public final class QuestEngine {
             for (QuestDefinition candidate : QuestRegistry.all()) {
                 if (!baseCategory.equals(candidate.category())) continue;
                 found = true;
+                // Legendary quests are optional for unlocking special categories.
+                if ("legendary".equals(candidate.rarity())) continue;
                 if (!QuestPlayerData.isCompleted(player, candidate.id())) return false;
             }
             if (!found) return false;
@@ -73,9 +76,13 @@ public final class QuestEngine {
         return true;
     }
 
+    public static boolean areSpecialCategoriesUnlocked(ServerPlayer player) {
+        return QuestPlayerData.isLockedContentUnlocked(player) || areBaseCategoriesComplete(player);
+    }
+
     private static boolean isLockedCategory(ServerPlayer player, String category) {
         return List.of("ice_abyss", "born_of_chaos", "fantastic_beasts", "legacy").contains(category)
-                && !areBaseCategoriesComplete(player);
+                && !areSpecialCategoriesUnlocked(player);
     }
 
     public static void onEntityKilled(ServerPlayer player, ResourceLocation entityId) {

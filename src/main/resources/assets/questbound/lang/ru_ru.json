@@ -1,8 +1,8 @@
 {
-  "itemGroup.questbound": "Questbound",
+  "itemGroup.questbound": "Grandfantasy",
   "questbound.currency": "Ксуры",
-  "questbound.screen.title": "Questbound — Древо заданий",
-  "key.categories.questbound": "Questbound",
+  "questbound.screen.title": "Grandfantasy — Древо заданий",
+  "key.categories.questbound": "Grandfantasy",
   "key.questbound.open_quest_tree": "Открыть древо квестов",
   "screen.questbound.quest_tree": "Древо квестов",
   "screen.questbound.close_hint": "Нажми назначенную клавишу или Esc, чтобы закрыть",

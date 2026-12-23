@@ -1,0 +1,18 @@
+{
+  "title": "Владыка последнего урожая",
+  "description": "Из проклятой тыквы восстал повелитель жуткого урожая. Одолей Лорда тыквоголового и переживи его кошмарное представление.",
+  "category": "born_of_chaos",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "born_in_chaos_v1:lord_pumpkinhead",
+      "count": 1
+    }
+  ]
+}

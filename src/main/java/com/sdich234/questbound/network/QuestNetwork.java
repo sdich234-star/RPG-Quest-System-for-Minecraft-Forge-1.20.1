@@ -137,7 +137,7 @@ public final class QuestNetwork {
                     objectives
             ));
         }
-        return new TreeSnapshot(QuestPlayerData.getKsury(player), QuestEngine.areBaseCategoriesComplete(player), quests);
+        return new TreeSnapshot(QuestPlayerData.getKsury(player), QuestEngine.areSpecialCategoriesUnlocked(player), quests);
     }
 
     private static final class RequestTree {

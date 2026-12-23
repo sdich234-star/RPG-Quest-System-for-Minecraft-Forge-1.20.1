@@ -1,0 +1,18 @@
+{
+  "title": "Шёлковая ловушка",
+  "description": "Пауки плетут сети в тёмных уголках мира. Уничтожь пятерых пауков и очисти тропы от их ловушек.",
+  "category": "monster_hunt",
+  "rarity": "common",
+  "hidden": false,
+  "reward": {
+    "ksury": 40
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "minecraft:spider",
+      "count": 5
+    }
+  ]
+}

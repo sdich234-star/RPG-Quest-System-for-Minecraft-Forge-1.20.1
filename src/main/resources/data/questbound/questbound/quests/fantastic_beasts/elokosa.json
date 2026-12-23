@@ -1,0 +1,18 @@
+{
+  "title": "Охотники из чащи",
+  "description": "Элокоса не преследуют добычу поодиночке. Встреться с двумя охотниками из чащи и переживи их совместную атаку.",
+  "category": "fantastic_beasts",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:elokosa_howler",
+      "count": 2
+    }
+  ]
+}

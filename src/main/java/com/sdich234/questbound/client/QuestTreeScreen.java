@@ -152,7 +152,9 @@ public final class QuestTreeScreen extends Screen {
                 drawLockedCategoryOverlay(graphics, sideX + 5, y - 4, sideW - 10, 23);
                 drawCategoryEmblem(graphics, category, sideX + 10, y + 1, 1);
             } else {
-                drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(category)),
+                String categoryLabel = Component.translatable(CATEGORY_KEYS.get(category)).getString();
+                categoryLabel = trim(categoryLabel, Math.max(1, (int) ((sideW - 48) / 1.08F)));
+                drawCategoryOutlinedText(graphics, Component.literal(categoryLabel),
                         sideX + 30, y + 2, selected ? categoryAccent(category) : TEXT,
                         selected ? 0xFF241A29 : 0xFF17191D, categoryAccent(category));
             }
@@ -166,7 +168,9 @@ public final class QuestTreeScreen extends Screen {
         drawDungeonPanel(graphics, centerX, centerY, centerW, height - 22 - centerY, selectedCategory, false);
         drawDungeonPanel(graphics, detailsX, centerY, width - 16 - detailsX, height - 22 - centerY, selectedCategory, false);
         drawCategoryEmblem(graphics, selectedCategory, centerX + 10, centerY + 8, 1);
-        drawCategoryOutlinedText(graphics, Component.translatable(CATEGORY_KEYS.get(selectedCategory)),
+        String selectedCategoryLabel = Component.translatable(CATEGORY_KEYS.get(selectedCategory)).getString();
+        selectedCategoryLabel = trim(selectedCategoryLabel, Math.max(1, (int) ((centerW - 44) / 1.08F)));
+        drawCategoryOutlinedText(graphics, Component.literal(selectedCategoryLabel),
                 centerX + 30, centerY + 10, categoryAccent(selectedCategory), 0xFF211B25,
                 categoryAccent(selectedCategory));
 

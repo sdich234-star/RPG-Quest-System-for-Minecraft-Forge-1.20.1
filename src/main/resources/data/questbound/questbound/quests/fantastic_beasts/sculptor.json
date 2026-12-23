@@ -1,0 +1,18 @@
+{
+  "title": "Последний шедевр",
+  "description": "Вершина мастерства Тонгби скрывает испытание, в котором сила уступает ловкости. Одолей Скульптора и докажи, что достоин его последнего шедевра.",
+  "category": "fantastic_beasts",
+  "rarity": "legendary",
+  "hidden": false,
+  "reward": {
+    "ksury": 210
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "mowziesmobs:sculptor",
+      "count": 1
+    }
+  ]
+}

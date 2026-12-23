@@ -1,7 +1,7 @@
 {
   "title": "Крепкий орешек",
   "description": "Одолей двух колючих крабов из Born in Chaos.",
-  "category": "monster_hunt",
+  "category": "born_of_chaos",
   "rarity": "common",
   "hidden": false,
   "reward": {

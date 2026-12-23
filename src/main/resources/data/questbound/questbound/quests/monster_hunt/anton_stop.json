@@ -1,0 +1,18 @@
+{
+  "title": "Антон, стой!",
+  "description": "Кобольды редко подпускают чужаков к своим логовам. Найди одного кобольда и одолей его.",
+  "category": "monster_hunt",
+  "rarity": "rare",
+  "hidden": false,
+  "reward": {
+    "ksury": 80
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:kill_entity",
+      "target": "kobolds:kobold",
+      "count": 1
+    }
+  ]
+}

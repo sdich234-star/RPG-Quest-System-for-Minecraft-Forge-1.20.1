@@ -1,0 +1,18 @@
+{
+  "title": "Лик ярости",
+  "description": "Маска хранит ярость древнего народа. Получи Mask of Rage и овладей силой, которую она скрывает.",
+  "category": "fantastic_beasts",
+  "rarity": "epic",
+  "hidden": false,
+  "reward": {
+    "ksury": 140
+  },
+  "prerequisites": [],
+  "objectives": [
+    {
+      "type": "minecraft:collect_item",
+      "target": "mowziesmobs:umvuthana_mask_rage",
+      "count": 1
+    }
+  ]
+}
