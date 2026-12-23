@@ -34,7 +34,7 @@ public final class OriginsRaceData {
 
             Object layersRegistry = apiClass.getMethod("getLayersRegistry", MinecraftServer.class).invoke(null, server);
             Object originsRegistry = apiClass.getMethod("getOriginsRegistry", MinecraftServer.class).invoke(null, server);
-            Method streamMethod = layersRegistry.getClass().getMethod("stream");
+            Method streamMethod = net.minecraft.core.Registry.class.getMethod("stream");
             Object layersObject = streamMethod.invoke(layersRegistry);
             if (!(layersObject instanceof java.util.stream.Stream<?> layerStream)) {
                 return new Snapshot(true, List.of());
@@ -88,7 +88,7 @@ public final class OriginsRaceData {
             Method getContainer = containerClass.getMethod("get", Entity.class);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 Object lazyOptional = getContainer.invoke(null, player);
-                Object resolved = lazyOptional.getClass().getMethod("resolve").invoke(lazyOptional);
+                Object resolved = net.minecraftforge.common.util.LazyOptional.class.getMethod("resolve").invoke(lazyOptional);
                 if (!(resolved instanceof Optional<?> containerOptional) || containerOptional.isEmpty()) continue;
                 Object container = containerOptional.get();
                 Object chosenObject = containerClass.getMethod("getOrigins").invoke(container);
